@@ -132,40 +132,65 @@ public sealed class UpdateService : IUpdateService
             throw new UpdateException(UpdateError.InstallerMissing, "Installer not found in the staged package.");
         }
 
-        EnsureInstallable();
+        var needsElevation = EnsureInstallable();
 
         // The installer runs from the work directory so it can replace the application folder.
         var installer = Path.Combine(_options.WorkDirectory, UpdaterFileName);
         File.Copy(source, installer, overwrite: true);
 
-        var start = new ProcessStartInfo(installer)
+        string[] arguments =
+        [
+            "--pid", Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            "--source", Path.TrimEndingDirectorySeparator(staged.Directory),
+            "--target", Path.TrimEndingDirectorySeparator(_appDirectory),
+            "--version", staged.Version.ToString(),
+            "--work", Path.TrimEndingDirectorySeparator(Path.GetFullPath(_options.WorkDirectory)),
+        ];
+
+        ProcessStartInfo start;
+        if (needsElevation)
         {
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            WorkingDirectory = _options.WorkDirectory,
-        };
+            // Installed under Program Files: the installer asks for UAC consent ("runas").
+            // ShellExecute cannot take an argument list, so arguments are quoted with CommandLine rules.
+            start = new ProcessStartInfo(installer, CommandLine.Join(arguments))
+            {
+                UseShellExecute = true,
+                Verb = "runas",
+                WorkingDirectory = _options.WorkDirectory,
+            };
+        }
+        else
+        {
+            // Arguments are passed as a list (no shell, no string concatenation).
+            start = new ProcessStartInfo(installer)
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WorkingDirectory = _options.WorkDirectory,
+            };
+            foreach (var argument in arguments)
+            {
+                start.ArgumentList.Add(argument);
+            }
+        }
 
-        // Arguments are passed as a list (no shell, no string concatenation).
-        start.ArgumentList.Add("--pid");
-        start.ArgumentList.Add(Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        start.ArgumentList.Add("--source");
-        start.ArgumentList.Add(staged.Directory);
-        start.ArgumentList.Add("--target");
-        start.ArgumentList.Add(_appDirectory);
-        start.ArgumentList.Add("--version");
-        start.ArgumentList.Add(staged.Version.ToString());
-        start.ArgumentList.Add("--work");
-        start.ArgumentList.Add(_options.WorkDirectory);
-
-        using var process = Process.Start(start)
-            ?? throw new UpdateException(UpdateError.InstallerMissing, "Installer could not be started.");
+        try
+        {
+            using var process = Process.Start(start)
+                ?? throw new UpdateException(UpdateError.InstallerMissing, "Installer could not be started.");
+        }
+        catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
+        {
+            throw new UpdateException(UpdateError.ElevationCancelled, "The administrator permission request was cancelled.", ex);
+        }
     }
 
     /// <summary>
-    /// Fails before the app closes if the installer could not do its job: the app folder must not overlap
-    /// the work folder and its parent must be writable (the current version is renamed to "&lt;folder&gt;.previous").
+    /// Fails before the app closes if the installer could not do its job (the app folder must not overlap
+    /// the work folder). Returns true when the folder that contains the app is not writable by the user
+    /// (e.g. Program Files), so the installer must run elevated.
     /// </summary>
-    internal void EnsureInstallable()
+    internal bool EnsureInstallable()
     {
         var app = Path.TrimEndingDirectorySeparator(_appDirectory);
         var work = Path.TrimEndingDirectorySeparator(Path.GetFullPath(_options.WorkDirectory));
@@ -185,10 +210,11 @@ public sealed class UpdateService : IUpdateService
         {
             Directory.CreateDirectory(probe);
             Directory.Delete(probe);
+            return false;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new UpdateException(UpdateError.InstallLocation, "The folder that contains the app is not writable.", ex);
+            return true;
         }
     }
 

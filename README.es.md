@@ -18,7 +18,7 @@
 Windows 10 1803 o posterior / Windows 11 (x64).
 
 ## Instalación
-Descarga el zip de la última versión y extráelo en `%LOCALAPPDATA%\Programs\AudioLanes` (vale cualquier carpeta en la que puedas escribir; evita `Archivos de programa` para que las actualizaciones no pidan permisos de administrador). Ancla `AudioLanes.exe` a Inicio o a la barra de tareas.
+Descarga **`AudioLanes-Setup-vX.Y.Z.exe`** desde [Releases](https://github.com/z115666/AudioLanes-releases/releases/latest), haz doble clic y acepta el aviso de Control de cuentas (UAC). Se instala en *Archivos de programa*, aparece en el menú Inicio y se desinstala desde *Configuración › Aplicaciones*. SmartScreen puede avisar porque el instalador no está firmado: *Más información › Ejecutar de todas formas*.
 
 ## Uso
 1. Ejecuta `AudioLanes.exe`.

@@ -35,6 +35,11 @@ namespace AudioLanes.Updater
         {
             try
             {
+                if (Environment.IsPrivilegedProcess && OperatingSystem.IsWindows())
+                {
+                    return StartAsInteractiveUser(executable);
+                }
+
                 var info = new ProcessStartInfo(executable)
                 {
                     UseShellExecute = false,
@@ -47,6 +52,45 @@ namespace AudioLanes.Updater
             {
                 return null;
             }
+        }
+
+        /// <summary>
+        /// The elevated installer must not start the app elevated: Explorer launches it with the
+        /// signed-in user's normal token. The new process is then found by its executable path.
+        /// </summary>
+        private static int? StartAsInteractiveUser(string executable)
+        {
+            var explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+            var info = new ProcessStartInfo(explorer) { UseShellExecute = false };
+            info.ArgumentList.Add(executable);
+            using (Process.Start(info))
+            {
+            }
+
+            var name = Path.GetFileNameWithoutExtension(executable);
+            for (var attempt = 0; attempt < 40; attempt++)
+            {
+                foreach (var candidate in Process.GetProcessesByName(name))
+                {
+                    using (candidate)
+                    {
+                        try
+                        {
+                            if (string.Equals(candidate.MainModule?.FileName, executable, StringComparison.OrdinalIgnoreCase))
+                            {
+                                return candidate.Id;
+                            }
+                        }
+                        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+                        {
+                        }
+                    }
+                }
+
+                Thread.Sleep(250);
+            }
+
+            return null;
         }
 
         public bool IsRunning(int processId)

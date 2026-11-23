@@ -1,7 +1,7 @@
 # Plan de pruebas
 
 ## Automáticas (CI, cada push/PR)
-- 97 pruebas unitarias xUnit: validación, persistencia (atómica, `.bak`, JSON malicioso), resolución de dispositivos, agrupado, motor de enrutado (reglas, reinicio con PID nuevo, dispositivo desconectado, sistema no compatible) y ViewModels (sin eco al SO, periodo de gracia del volumen, filtro, confirmación de restablecer, paridad de traducciones) y actualizaciones (firma válida/manipulada/de otra clave, *downgrade*, host no permitido y redirecciones, hash, tamaño, *zip slip*, *zip bomb*, instalación, reversión por fallo o bloqueo, argumentos del instalador, carpeta de instalación no válida).
+- 103 pruebas unitarias xUnit: validación, persistencia (atómica, `.bak`, JSON malicioso), resolución de dispositivos, agrupado, motor de enrutado (reglas, reinicio con PID nuevo, dispositivo desconectado, sistema no compatible) y ViewModels (sin eco al SO, periodo de gracia del volumen, filtro, confirmación de restablecer, paridad de traducciones) y actualizaciones (firma válida/manipulada/de otra clave, *downgrade*, host no permitido y redirecciones, hash, tamaño, *zip slip*, *zip bomb*, instalación, reversión por fallo o bloqueo, argumentos del instalador, carpeta de instalación no válida).
 - Compilación con analizadores .NET (`latest-recommended`) y avisos como errores en Core, Presentation y Windows.
 - `dotnet format --verify-no-changes`, auditoría de paquetes vulnerables y búsqueda de secretos (gitleaks).
 
@@ -24,3 +24,6 @@
 | M14 | Instalar vX, publicar vX+1, abrir la app | En ≤ 10 s aparece "Nueva versión"; "Actualizar y reiniciar" la instala y reabre la app con la versión nueva |
 | M15 | Publicar una versión que falla al arrancar (rama de pruebas) | Se restaura la anterior y aparece el aviso de reversión |
 | M16 | Sin conexión, "Buscar actualizaciones" | Mensaje de error de red; la app sigue funcionando |
+| M17 | Instalar con `AudioLanes-Setup.exe` | UAC, instalación en Archivos de programa, acceso en Inicio, app abierta sin elevación |
+| M18 | Actualizar desde Archivos de programa y cancelar el UAC | Aviso "hace falta aceptar el permiso"; la app sigue abierta y sin cambios |
+| M19 | Desinstalar desde Configuración › Aplicaciones | Desaparecen la carpeta, `.previous` y el acceso de Inicio |

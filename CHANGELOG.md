@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones [SemVer](https://semver.org/lang/es/).
 
+## [0.1.3] - 2026-11-23
+### Añadido
+- Instalador `AudioLanes-Setup.exe`: doble clic, permiso de administrador (UAC) y se instala en Archivos de programa con acceso en el menú Inicio; se desinstala desde Configuración › Aplicaciones.
+- Las actualizaciones automáticas piden permiso de administrador cuando la app está en Archivos de programa, y la reabren con tus permisos normales.
+
 ## [0.1.2] - 2026-11-23
 Primera versión publicada de AudioLanes.
 - Elige por qué salida suena cada aplicación (auriculares, altavoces, HDMI…), con varias sonando a la vez.

@@ -14,6 +14,6 @@ Se quiere actualizar con un clic, como las apps modernas. El código está en un
 
 ## Consecuencias
 - La app pasa a hacer peticiones HTTPS a `github.com` (y a sus CDN de descargas): una al arrancar y las que pida el usuario. Se actualizan RNF-03 y el modelo de amenazas.
-- La carpeta de instalación debe ser escribible por el usuario: se recomienda `%LOCALAPPDATA%\Programs\AudioLanes` (no `Program Files`, que exigiría elevación).
+- Instalación con `AudioLanes-Setup.exe` (Inno Setup) en `Program Files`. Si la carpeta no es escribible por el usuario, el instalador de actualizaciones se lanza con UAC (`runas`) y reabre la app **sin elevación** (a través de Explorer). Si el usuario cancela el UAC, no se cierra la app ni se toca nada.
 - Rotar la clave rompe la cadena de confianza de las versiones ya instaladas: solo se rota si se compromete (requiere reinstalar manualmente una vez).
 - Sin firma Authenticode, SmartScreen puede avisar al arrancar versiones nuevas. Firma de código: mejora futura.

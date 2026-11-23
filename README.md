@@ -18,7 +18,7 @@
 Windows 10 1803 or later / Windows 11 (x64).
 
 ## Install
-Download the latest release zip and extract it to `%LOCALAPPDATA%\Programs\AudioLanes` (any folder you can write to works; avoid `Program Files` so updates don't need admin rights). Pin `AudioLanes.exe` to Start or the taskbar.
+Download **`AudioLanes-Setup-vX.Y.Z.exe`** from [Releases](https://github.com/z115666/AudioLanes-releases/releases/latest), double-click it and accept the Windows permission prompt (UAC). It installs to *Program Files*, adds AudioLanes to the Start menu and can be removed from *Settings › Apps*. Windows SmartScreen may warn because the installer is not code-signed: *More info › Run anyway*.
 
 ## Usage
 1. Run `AudioLanes.exe`.

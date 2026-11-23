@@ -18,6 +18,7 @@ public enum UpdateError
     PackageInvalid,
     InstallerMissing,
     InstallLocation,
+    ElevationCancelled,
 }
 
 /// <summary>Any update failure. The update is never applied when this is thrown.</summary>

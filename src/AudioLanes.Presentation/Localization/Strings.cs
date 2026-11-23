@@ -37,7 +37,8 @@ public sealed class Strings
         ["UpdateTampered"] = "La actualización no superó la verificación de seguridad y se ha descartado",
         ["UpdateNotConfigured"] = "Las actualizaciones no están configuradas en esta compilación",
         ["UpdateInstallFailed"] = "No se pudo instalar la actualización",
-        ["UpdateInstallLocation"] = "No se puede actualizar desde esta carpeta. Mueve AudioLanes a %LOCALAPPDATA%\\Programs\\AudioLanes",
+        ["UpdateInstallLocation"] = "No se puede actualizar desde esta carpeta. Reinstala AudioLanes con su instalador",
+        ["UpdateElevationCancelled"] = "Actualización cancelada: hace falta aceptar el permiso de administrador",
     };
 
     private static readonly Dictionary<string, string> En = new(StringComparer.Ordinal)
@@ -69,7 +70,8 @@ public sealed class Strings
         ["UpdateTampered"] = "The update failed the security check and was discarded",
         ["UpdateNotConfigured"] = "Updates are not configured in this build",
         ["UpdateInstallFailed"] = "The update could not be installed",
-        ["UpdateInstallLocation"] = "Cannot update from this folder. Move AudioLanes to %LOCALAPPDATA%\\Programs\\AudioLanes",
+        ["UpdateInstallLocation"] = "Cannot update from this folder. Reinstall AudioLanes with its installer",
+        ["UpdateElevationCancelled"] = "Update cancelled: administrator permission is required",
     };
 
     private readonly Dictionary<string, string> _table;

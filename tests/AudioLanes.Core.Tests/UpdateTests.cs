@@ -161,12 +161,12 @@ public sealed class UpdateServiceTests : IDisposable
             WorkDirectory = _kit.WorkDir,
         }, nested);
 
-        var ex = Assert.Throws<UpdateException>(service.EnsureInstallable);
+        var ex = Assert.Throws<UpdateException>(() => service.EnsureInstallable());
         Assert.Equal(UpdateError.InstallLocation, ex.Error);
     }
 
     [Fact]
-    public void Writable_install_location_is_accepted() => _kit.CreateService().EnsureInstallable();
+    public void Writable_install_location_needs_no_elevation() => Assert.False(_kit.CreateService().EnsureInstallable());
 
     private sealed class SyncProgress(List<double> sink) : IProgress<double>
     {
@@ -217,4 +217,21 @@ public sealed class SafeZipExtractorTests : IDisposable
         var ex = Assert.Throws<UpdateException>(() => SafeZipExtractor.Extract(zip, Path.Combine(_dir, "out"), 1_000_000, 100));
         Assert.Equal(UpdateError.TooLarge, ex.Error);
     }
+}
+
+public class CommandLineTests
+{
+    [Theory]
+    [InlineData("simple", "simple")]
+    [InlineData(@"C:\Program Files\AudioLanes", "\"C:\\Program Files\\AudioLanes\"")]
+    [InlineData(@"C:\path with space\", "\"C:\\path with space\\\\\"")]
+    [InlineData("say \"hi\"", "\"say \\\"hi\\\"\"")]
+    [InlineData("", "\"\"")]
+    public void Quotes_like_CommandLineToArgvW_expects(string input, string expected) =>
+        Assert.Equal(expected, AudioLanes.Core.Updates.CommandLine.Quote(input));
+
+    [Fact]
+    public void Joins_arguments_with_spaces() =>
+        Assert.Equal("--target \"C:\\Program Files\\AudioLanes\" --pid 42",
+            AudioLanes.Core.Updates.CommandLine.Join(["--target", @"C:\Program Files\AudioLanes", "--pid", "42"]));
 }

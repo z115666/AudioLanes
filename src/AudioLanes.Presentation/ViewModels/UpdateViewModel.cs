@@ -182,6 +182,7 @@ public sealed class UpdateViewModel : ObservableObject
             => _strings["UpdateTampered"],
         UpdateError.NotConfigured => _strings["UpdateNotConfigured"],
         UpdateError.InstallLocation => _strings["UpdateInstallLocation"],
+        UpdateError.ElevationCancelled => _strings["UpdateElevationCancelled"],
         _ => _strings["UpdateInstallFailed"],
     };
 }
