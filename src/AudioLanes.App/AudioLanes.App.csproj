@@ -14,6 +14,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- Unpackaged, self-contained: a plain folder with AudioLanes.exe, no MSIX, no admin rights. -->
     <WindowsPackageType>None</WindowsPackageType>
+    <!-- Provides the PRI (resources) build tasks when building with the dotnet CLI. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <SelfContained>true</SelfContained>
     <PublishTrimmed>false</PublishTrimmed>
