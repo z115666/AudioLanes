@@ -31,9 +31,14 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Findings fail the job and are shown in the log; no SARIF artifact (saves Actions storage quota).
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
 
   build-test:
     runs-on: windows-latest
+    needs: secrets-scan
+    permissions:
+      contents: write # only used by the release steps on tags
     steps:
       - uses: actions/checkout@v4
 
@@ -41,8 +46,11 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Restore
-        run: dotnet restore AudioLanes.sln
+      - name: Restore (locked mode once lock files are committed)
+        shell: pwsh
+        run: |
+          if (Get-ChildItem -Recurse -Filter packages.lock.json -Path src, tests) { dotnet restore AudioLanes.sln --locked-mode }
+          else { Write-Host '::warning::No packages.lock.json committed yet: restoring unlocked'; dotnet restore AudioLanes.sln }
 
       - name: Format check
         run: dotnet format AudioLanes.sln --verify-no-changes --no-restore --exclude src/AudioLanes.App
@@ -89,33 +97,26 @@ jobs:
           Compress-Archive -Path publish/win-x64/* -DestinationPath $zip
           (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() + "  " + (Split-Path $zip -Leaf) | Out-File -Encoding ascii "$zip.sha256"
 
+      # Convenience download for non-release builds. Never blocks the pipeline (storage quota).
       - uses: actions/upload-artifact@v4
+        if: github.ref_type != 'tag'
+        continue-on-error: true
         with:
           name: audiolanes-win-x64
           path: artifacts/
-          retention-days: 30
+          retention-days: 3
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
+        continue-on-error: true
         with:
           name: test-results
           path: TestResults/
-
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [secrets-scan, build-test]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: audiolanes-win-x64
-          path: artifacts
+          retention-days: 3
 
       - name: Build and sign update manifest
+        if: github.ref_type == 'tag'
+        shell: bash
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
         run: |
@@ -126,7 +127,7 @@ jobs:
           test -f "$zip"
           test -n "$UPDATE_SIGNING_KEY" || { echo "::error::UPDATE_SIGNING_KEY secret is missing"; exit 1; }
           key="$(mktemp)"
-          trap 'shred -u "$key" 2>/dev/null || rm -f "$key"' EXIT
+          trap 'rm -f "$key"' EXIT
           printf '%s\n' "$UPDATE_SIGNING_KEY" > "$key"
 
           # Guard: the key must match the public key compiled into the app.
@@ -135,7 +136,7 @@ jobs:
             || { echo "::error::Signing key does not match update-public-key.pem"; exit 1; }
 
           sha="$(sha256sum "$zip" | cut -d' ' -f1)"
-          size="$(stat -c%s "$zip")"
+          size="$(wc -c < "$zip" | tr -d ' ')"
           url="https://github.com/${{ vars.RELEASES_REPO || 'z115666/AudioLanes-releases' }}/releases/download/${GITHUB_REF_NAME}/$(basename "$zip")"
           notes="$(awk -v v="## [${version}]" 'index($0,v)==1{f=1;next} /^## \[/{f=0} f' CHANGELOG.md | head -c 3500)"
           jq -n --arg v "$version" --arg u "$url" --arg s "$sha" --argjson z "$size" --arg n "$notes" \
@@ -145,11 +146,15 @@ jobs:
           base64 -w0 sig.der > artifacts/latest.json.sig
 
       - name: Release in the private source repository
+        if: github.ref_type == 'tag'
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release create "${GITHUB_REF_NAME}" artifacts/* --repo "${GITHUB_REPOSITORY}" --title "AudioLanes ${GITHUB_REF_NAME}" --notes-file <(jq -r .notes artifacts/latest.json)
 
       - name: Publish binaries to the public update channel
+        if: github.ref_type == 'tag'
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
         run: |

@@ -38,6 +38,7 @@ La única salida de red es HTTPS a `github.com` y sus CDN de descargas, para act
 | E | Dependencia comprometida | Sin dependencias de terceros en runtime (ADR-0004), Dependabot, auditoría de vulnerables en CI, *lock files* | Mitigado |
 
 ## Riesgos residuales
-- Acciones de GitHub referenciadas por versión mayor (no por SHA). Dependabot las actualiza; fijar a SHA antes de distribuir binarios fuera del uso personal.
+- Acciones de GitHub referenciadas por versión mayor (no por SHA). Dependabot las agrupa y actualiza; fijar a SHA antes de distribuir binarios fuera del uso personal.
+- Las versiones mayores de dependencias no se proponen automáticamente: se revisan a mano.
 - Binario sin firma Authenticode: SmartScreen puede avisar al arrancar versiones nuevas.
 - Si se roba `UPDATE_SIGNING_KEY` y el token de publicación, se podría distribuir una actualización maliciosa: proteger la cuenta de GitHub con 2FA/passkey y usar un token *fine-grained* limitado al repo de *releases*.

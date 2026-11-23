@@ -22,7 +22,7 @@
 - Para deshacer los cambios de audio en Windows: menú ⋯ › Restablecer todo, o Configuración › Sonido › Volumen de aplicaciones › Restablecer.
 
 ## Primer arranque del repositorio (una vez)
-1. `dotnet restore AudioLanes.sln` en Windows genera los `packages.lock.json`; súbelos al repo. A partir de ahí el CI restaura en modo bloqueado.
+1. `dotnet restore AudioLanes.sln` en Windows genera los `packages.lock.json`; súbelos al repo. En cuanto existen, el CI restaura con `--locked-mode` (falla si alguien cambia una dependencia sin actualizar el lock).
 2. Activa en GitHub la protección de `main`: PR obligatoria y CI en verde.
 3. Canal de actualizaciones (ADR-0005):
    - Crea el repo **público** vacío `z115666/AudioLanes-releases` (solo contendrá *releases*).
