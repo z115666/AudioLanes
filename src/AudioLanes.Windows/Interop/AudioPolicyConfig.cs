@@ -30,28 +30,34 @@ internal sealed unsafe class AudioPolicyConfig : IDisposable
 
     private AudioPolicyConfig(IntPtr factory) => _factory = factory;
 
-    /// <summary>Returns null when the API is unavailable on this Windows build.</summary>
+    /// <summary>Activation results of the last <see cref="TryCreate"/>, for the diagnostics log.</summary>
+    public static string LastDiagnostics { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// Returns null when the API is unavailable on this Windows build. Availability is decided by
+    /// activating the factory: a failed read for a process with no saved preference is normal and
+    /// must not disable the feature (that was the 0.1.2 bug).
+    /// </summary>
     public static AudioPolicyConfig? TryCreate()
     {
-        foreach (var iid in new[] { IidModern, IidLegacy })
+        var log = new System.Text.StringBuilder();
+        foreach (var (name, iid) in new[] { ("modern", IidModern), ("legacy", IidLegacy) })
         {
-            var factory = Activate(iid);
+            var factory = Activate(iid, out var hr);
+            log.Append(System.Globalization.CultureInfo.InvariantCulture, $"{name}=0x{hr:X8} ");
             if (factory == IntPtr.Zero)
             {
                 continue;
             }
 
             var config = new AudioPolicyConfig(factory);
-
-            // Feature probe: reading our own process must succeed with a known slot layout.
-            if (config.TryGet((uint)Environment.ProcessId, EDataFlow.Render, ERole.Multimedia, out _))
-            {
-                return config;
-            }
-
-            config.Dispose();
+            var probe = config.TryGet((uint)Environment.ProcessId, EDataFlow.Render, ERole.Multimedia, out _, out var probeHr);
+            log.Append(System.Globalization.CultureInfo.InvariantCulture, $"probe=0x{probeHr:X8} ok={probe}");
+            LastDiagnostics = log.ToString();
+            return config;
         }
 
+        LastDiagnostics = log.ToString();
         return null;
     }
 
@@ -84,7 +90,7 @@ internal sealed unsafe class AudioPolicyConfig : IDisposable
     }
 
     public string? GetPreferred(uint processId) =>
-        TryGet(processId, EDataFlow.Render, ERole.Multimedia, out var id) ? id : null;
+        TryGet(processId, EDataFlow.Render, ERole.Multimedia, out var id, out _) ? id : null;
 
     public void Dispose()
     {
@@ -95,7 +101,7 @@ internal sealed unsafe class AudioPolicyConfig : IDisposable
         }
     }
 
-    private bool TryGet(uint processId, EDataFlow flow, ERole role, out string? deviceId)
+    private bool TryGet(uint processId, EDataFlow flow, ERole role, out string? deviceId, out int hresult)
     {
         deviceId = null;
         ObjectDisposedException.ThrowIf(_factory == IntPtr.Zero, this);
@@ -104,6 +110,7 @@ internal sealed unsafe class AudioPolicyConfig : IDisposable
         var get = (delegate* unmanaged[Stdcall]<IntPtr, uint, int, int, IntPtr*, int>)vtable[SlotGetPersistedDefaultAudioEndpoint];
         IntPtr hstring = IntPtr.Zero;
         var hr = get(_factory, processId, (int)flow, (int)role, &hstring);
+        hresult = hr;
         if (hr < 0)
         {
             return false;
@@ -153,17 +160,19 @@ internal sealed unsafe class AudioPolicyConfig : IDisposable
         return id.Length == 0 ? null : id;
     }
 
-    private static IntPtr Activate(Guid iid)
+    private static IntPtr Activate(Guid iid, out int hr)
     {
+        hr = 0;
         var className = IntPtr.Zero;
         try
         {
-            if (NativeMethods.WindowsCreateString(ClassName, (uint)ClassName.Length, out className) < 0)
+            hr = NativeMethods.WindowsCreateString(ClassName, (uint)ClassName.Length, out className);
+            if (hr < 0)
             {
                 return IntPtr.Zero;
             }
 
-            var hr = NativeMethods.RoGetActivationFactory(className, iid, out var factory);
+            hr = NativeMethods.RoGetActivationFactory(className, iid, out var factory);
             if (hr == CoENotInitialized)
             {
                 _ = NativeMethods.RoInitialize(RoInitMultithreaded);
@@ -174,6 +183,7 @@ internal sealed unsafe class AudioPolicyConfig : IDisposable
         }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
         {
+            hr = ex.HResult;
             return IntPtr.Zero;
         }
         finally

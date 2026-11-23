@@ -37,7 +37,8 @@ public partial class App : Application
         var routing = new WindowsAudioRoutingService();
 
         // Probe the routing API on an MTA thread pool thread, where every later audio call runs.
-        await Task.Run(() => routing.IsSupported);
+        var supported = await Task.Run(() => routing.IsSupported);
+        CrashLog.WriteDiagnostics($"routingSupported={supported} {routing.Diagnostics}");
 
         var engine = new RoutingEngine(
             new WindowsAudioDeviceService(),

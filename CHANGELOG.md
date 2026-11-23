@@ -5,6 +5,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 ## [0.1.3] - 2026-11-23
 ### Añadido
 - Instalador `AudioLanes-Setup.exe`: doble clic, permiso de administrador (UAC) y se instala en Archivos de programa con acceso en el menú Inicio; se desinstala desde Configuración › Aplicaciones.
+### Corregido
+- La app decía que Windows no permitía elegir la salida por aplicación en equipos que sí lo permiten (comprobación de arranque demasiado estricta).
+- Registro de diagnóstico en `%LOCALAPPDATA%\AudioLanes\logs\diagnostics.log` (versión de Windows y estado de la API, sin datos personales).
+
+### Añadido (cont.)
 - Las actualizaciones automáticas piden permiso de administrador cuando la app está en Archivos de programa, y la reabren con tus permisos normales.
 
 ## [0.1.2] - 2026-11-23

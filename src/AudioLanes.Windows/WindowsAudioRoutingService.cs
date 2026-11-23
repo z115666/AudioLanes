@@ -11,6 +11,16 @@ public sealed class WindowsAudioRoutingService : IAudioRoutingService, IDisposab
 
     public bool IsSupported => _config.Value is not null;
 
+    /// <summary>Activation HRESULTs, written to the diagnostics log at start-up.</summary>
+    public string Diagnostics
+    {
+        get
+        {
+            _ = _config.Value;
+            return AudioPolicyConfig.LastDiagnostics;
+        }
+    }
+
     public string? GetPreferredDevice(int processId)
     {
         if (processId <= 0 || _config.Value is not { } config)

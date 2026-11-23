@@ -10,6 +10,24 @@ internal static class CrashLog
 {
     private const long MaxBytes = 512 * 1024;
 
+    /// <summary>Overwrites diagnostics.log with start-up facts (Windows build, routing API status). No user data.</summary>
+    public static void WriteDiagnostics(string text)
+    {
+        try
+        {
+            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AudioLanes", "logs");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "diagnostics.log"), string.Create(CultureInfo.InvariantCulture,
+                $"[{DateTimeOffset.Now:O}]{Environment.NewLine}os={Environment.OSVersion.VersionString} build={Environment.OSVersion.Version.Build} x64={Environment.Is64BitProcess}{Environment.NewLine}{text}{Environment.NewLine}"));
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+    }
+
     public static void Write(Exception? exception)
     {
         if (exception is null)
