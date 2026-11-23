@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/logo.png" width="96" alt="Logo de AudioLanes"></p>
+<p align="center"><img src="docs/logo.png" width="112" alt="Logo de AudioLanes"></p>
 
 <h1 align="center">AudioLanes</h1>
 <p align="center">Elige por dónde suena cada aplicación de Windows: el navegador por los auriculares y la música por los altavoces, a la vez.</p>

@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/logo.png" width="96" alt="AudioLanes logo"></p>
+<p align="center"><img src="docs/logo.png" width="112" alt="AudioLanes logo"></p>
 
 <h1 align="center">AudioLanes</h1>
 <p align="center">Pick the audio output of every Windows app — browser on headphones, music app on speakers, at the same time.</p>
