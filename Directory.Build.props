@@ -19,7 +19,7 @@
     <Product>AudioLanes</Product>
     <Copyright>Copyright (c) 2026 Alberto. All rights reserved.</Copyright>
 
-    <!-- Reproducible restores: lock files are committed; CI enforces them with 'dotnet restore --locked-mode'. -->
+    <!-- Reproducible restores: lock files are committed; CI enforces them with a locked-mode restore. -->
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
 </Project>
