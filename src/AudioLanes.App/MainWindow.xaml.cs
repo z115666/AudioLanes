@@ -66,7 +66,7 @@ public sealed partial class MainWindow : Window
 
     // ---- x:Bind functions for the update banner ----
 
-    public static InfoBarSeverity SeverityFor(UpdateState state) => state switch
+    public InfoBarSeverity SeverityFor(UpdateState state) => state switch
     {
         UpdateState.Failed => InfoBarSeverity.Error,
         UpdateState.UpToDate => InfoBarSeverity.Success,

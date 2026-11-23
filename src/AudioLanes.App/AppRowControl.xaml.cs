@@ -30,15 +30,15 @@ public sealed partial class AppRowControl : UserControl
 
     // ---- x:Bind functions (pure, evaluated by the compiled bindings) ----
 
-    public static string MuteGlyph(bool isMuted) => isMuted ? "" : "";
+    public string MuteGlyph(bool isMuted) => isMuted ? "" : "";
 
-    public static bool IsRoutingEnabled(bool isBusy) => !isBusy;
+    public bool IsRoutingEnabled(bool isBusy) => !isBusy;
 
-    public static string OutputLabel(string appName) => Format("OutputLabel", appName);
+    public string OutputLabel(string appName) => Format("OutputLabel", appName);
 
-    public static string MuteLabel(string appName) => Format("MuteLabel", appName);
+    public string MuteLabel(string appName) => Format("MuteLabel", appName);
 
-    public static string VolumeLabel(string appName) => Format("VolumeLabel", appName);
+    public string VolumeLabel(string appName) => Format("VolumeLabel", appName);
 
     private static string Format(string key, string appName)
     {
