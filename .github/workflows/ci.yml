@@ -147,13 +147,14 @@ jobs:
           openssl dgst -sha256 -sign "$key" -out sig.der artifacts/latest.json
           openssl dgst -sha256 -verify derived.pem -signature sig.der artifacts/latest.json
           base64 -w0 sig.der > artifacts/latest.json.sig
+          jq -r .notes artifacts/latest.json > release-notes.md
 
       - name: Release in the private source repository
         if: github.ref_type == 'tag'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "${GITHUB_REF_NAME}" artifacts/* --repo "${GITHUB_REPOSITORY}" --title "AudioLanes ${GITHUB_REF_NAME}" --notes-file <(jq -r .notes artifacts/latest.json)
+        run: gh release create "${GITHUB_REF_NAME}" artifacts/* --repo "${GITHUB_REPOSITORY}" --title "AudioLanes ${GITHUB_REF_NAME}" --notes-file release-notes.md
 
       - name: Publish binaries to the public update channel
         if: github.ref_type == 'tag'
@@ -163,4 +164,4 @@ jobs:
         run: |
           test -n "$GH_TOKEN" || { echo "::error::RELEASES_TOKEN secret is missing"; exit 1; }
           gh release create "${GITHUB_REF_NAME}" artifacts/* --repo "${{ vars.RELEASES_REPO || 'z115666/AudioLanes-releases' }}" \
-            --title "AudioLanes ${GITHUB_REF_NAME}" --notes-file <(jq -r .notes artifacts/latest.json) --latest
+            --title "AudioLanes ${GITHUB_REF_NAME}" --notes-file release-notes.md --latest
