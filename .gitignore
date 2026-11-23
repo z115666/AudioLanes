@@ -15,3 +15,5 @@ tests/_shim/
 *.pfx
 *.snk
 .env
+
+# Lock files must be generated on Windows (dotnet restore AudioLanes.sln) before committing
