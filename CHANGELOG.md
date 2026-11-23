@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones [SemVer](https://semver.org/lang/es/).
 
+## [0.1.5] - 2026-11-24
+### Corregido
+- La actualización automática volvía a la versión anterior aunque la nueva arrancaba bien: la app leía mal su propio número de versión (el identificador de compilación era demasiado largo) y se identificaba como 0.0.0.
+- El instalador de actualizaciones usa un nombre de archivo único en cada ejecución, para no chocar con uno anterior que siga abierto o lo esté analizando el antivirus.
+
 ## [0.1.4] - 2026-11-24
 ### Mejorado
 - Registro paso a paso de las actualizaciones en `%LOCALAPPDATA%\AudioLanes\logs\update.log`.

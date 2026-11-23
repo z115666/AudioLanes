@@ -9,12 +9,17 @@ public class SemVersionTests
     [InlineData("0.1.0", true)]
     [InlineData("v1.20.3", true)]
     [InlineData("0.2.0+abc123", true)]
+    [InlineData("0.1.4+967b2d1405b64362f9157b93c2cbcfc0131b0b85", true)]
     [InlineData("1.2", false)]
     [InlineData("1.2.3-beta", false)]
     [InlineData("01.2.3", false)]
     [InlineData("1.2.3.4", false)]
     [InlineData("", false)]
     public void Parses_strict_versions(string text, bool ok) => Assert.Equal(ok, SemVersion.TryParse(text, out _));
+
+    [Fact]
+    public void Informational_version_with_full_commit_sha_keeps_the_number() =>
+        Assert.Equal("0.1.4", SemVersion.Parse("0.1.4+967b2d1405b64362f9157b93c2cbcfc0131b0b85").ToString());
 
     [Fact]
     public void Compares_numerically() => Assert.True(SemVersion.Parse("0.10.0") > SemVersion.Parse("0.9.9"));

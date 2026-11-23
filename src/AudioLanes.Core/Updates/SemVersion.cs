@@ -8,22 +8,28 @@ public readonly record struct SemVersion(int Major, int Minor, int Patch) : ICom
     public static bool TryParse(string? text, out SemVersion version)
     {
         version = default;
-        if (string.IsNullOrWhiteSpace(text) || text.Length > 32)
+        if (string.IsNullOrWhiteSpace(text) || text.Length > 256)
         {
             return false;
         }
 
         var span = text.Trim();
-        if (span.StartsWith('v') || span.StartsWith('V'))
-        {
-            span = span[1..];
-        }
 
-        // Ignore build metadata from assembly informational versions ("0.2.0+sha").
+        // Drop build metadata first: assembly informational versions look like "0.1.4+<40-char commit sha>".
         var plus = span.IndexOf('+', StringComparison.Ordinal);
         if (plus >= 0)
         {
             span = span[..plus];
+        }
+
+        if (span.Length > 32)
+        {
+            return false;
+        }
+
+        if (span.StartsWith('v') || span.StartsWith('V'))
+        {
+            span = span[1..];
         }
 
         var parts = span.Split('.');

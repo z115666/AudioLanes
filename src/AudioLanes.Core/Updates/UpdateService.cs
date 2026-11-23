@@ -135,8 +135,14 @@ public sealed class UpdateService : IUpdateService
         var needsElevation = EnsureInstallable();
 
         // The installer runs from the work directory so it can replace the application folder.
-        var installer = Path.Combine(_options.WorkDirectory, UpdaterFileName);
-        File.Copy(source, installer, overwrite: true);
+        // A per-run name avoids clashing with an installer that is still running or held by an antivirus scan.
+        foreach (var old in Directory.EnumerateFiles(_options.WorkDirectory, "AudioLanes.Updater-*.exe"))
+        {
+            DeleteQuietly(old);
+        }
+
+        var installer = Path.Combine(_options.WorkDirectory, $"AudioLanes.Updater-{Guid.NewGuid():N}.exe");
+        File.Copy(source, installer, overwrite: false);
 
         string[] arguments =
         [
