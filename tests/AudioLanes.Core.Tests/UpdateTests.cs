@@ -67,7 +67,7 @@ public sealed class UpdateServiceTests : IDisposable
     [Fact]
     public async Task Missing_key_fails_closed_without_network()
     {
-        var service = _kit.CreateService(publicKey: ManifestVerifier.LoadEmbeddedPublicKey());
+        var service = _kit.CreateService(publicKey: ManifestVerifier.NotConfiguredMarker);
         Assert.False(service.IsConfigured);
         var ex = await Assert.ThrowsAsync<UpdateException>(() => service.CheckAsync(CancellationToken.None));
         Assert.Equal(UpdateError.NotConfigured, ex.Error);
