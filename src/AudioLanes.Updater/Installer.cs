@@ -43,14 +43,47 @@ internal sealed class Installer
     {
         _processes = processes;
         _sleep = sleep ?? Thread.Sleep;
-        _exitTimeout = exitTimeout ?? TimeSpan.FromSeconds(30);
-        _healthTimeout = healthTimeout ?? TimeSpan.FromSeconds(45);
+        _exitTimeout = exitTimeout ?? TimeSpan.FromSeconds(60);
+        _healthTimeout = healthTimeout ?? TimeSpan.FromSeconds(180); // antivirus first-run scans (e.g. CyberCapture) can take minutes
     }
 
     public InstallOutcome Run(InstallRequest request)
     {
+        _logPath = Path.Combine(Path.GetDirectoryName(request.Work) ?? request.Work, "logs", "update.log");
+        Log($"start version={request.Version} target={request.Target} source={request.Source} elevated={Environment.IsPrivilegedProcess}");
+        var outcome = RunCore(request);
+        Log($"end outcome={outcome}");
+        return outcome;
+    }
+
+    private string? _logPath;
+
+    /// <summary>Appends one line to logs/update.log (paths and outcomes only, no user data).</summary>
+    private void Log(string message)
+    {
+        if (_logPath is null)
+        {
+            return;
+        }
+
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_logPath)!);
+            File.AppendAllText(_logPath, $"[{DateTimeOffset.Now:O}] installer: {message}{Environment.NewLine}");
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+    }
+
+    private InstallOutcome RunCore(InstallRequest request)
+    {
         if (!_processes.WaitForExit(request.ProcessId, _exitTimeout))
         {
+            Log("app did not exit in time");
             return InstallOutcome.AbortedAppStillRunning;
         }
 
@@ -69,10 +102,13 @@ internal sealed class Installer
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            Log($"could not move current version aside: {ex.GetType().Name}: {ex.Message}");
             RecordFailure(request);
             _processes.Start(Path.Combine(request.Target, InstallRequest.AppFileName));
             return InstallOutcome.FailedBeforeSwap;
         }
+
+        Log("current version moved to .previous");
 
         try
         {
@@ -80,16 +116,20 @@ internal sealed class Installer
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            Log($"could not place new version: {ex.GetType().Name}: {ex.Message}");
             Restore(request, previous);
             return InstallOutcome.RolledBack;
         }
 
+        Log("new version in place, starting it");
         var pid = _processes.Start(Path.Combine(request.Target, InstallRequest.AppFileName));
+        Log(pid is null ? "new version could not be started" : $"new version started pid={pid}");
         if (pid is not null && WaitForHealth(healthFile, request.Version, pid.Value))
         {
             return InstallOutcome.Installed;
         }
 
+        Log("new version did not report healthy, rolling back");
         if (pid is not null && _processes.IsRunning(pid.Value))
         {
             _processes.Kill(pid.Value);
@@ -198,9 +238,9 @@ internal sealed class Installer
                 action();
                 return;
             }
-            catch (Exception ex) when ((ex is IOException or UnauthorizedAccessException) && attempt < 10)
+            catch (Exception ex) when ((ex is IOException or UnauthorizedAccessException) && attempt < 20)
             {
-                _sleep(TimeSpan.FromMilliseconds(500));
+                _sleep(TimeSpan.FromMilliseconds(1000));
             }
         }
     }

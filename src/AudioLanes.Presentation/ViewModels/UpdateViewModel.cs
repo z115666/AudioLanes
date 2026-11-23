@@ -21,13 +21,15 @@ public sealed class UpdateViewModel : ObservableObject
     private readonly IUpdateService _updates;
     private readonly IAppLifetime _lifetime;
     private readonly Strings _strings;
+    private readonly Action<string>? _log;
     private UpdateInfo? _available;
     private UpdateState _state = UpdateState.Idle;
     private double _progress;
     private string _message = string.Empty;
 
-    public UpdateViewModel(IUpdateService updates, IAppLifetime lifetime, Strings strings, string? failedVersion = null)
+    public UpdateViewModel(IUpdateService updates, IAppLifetime lifetime, Strings strings, string? failedVersion = null, Action<string>? log = null)
     {
+        _log = log;
         _updates = updates ?? throw new ArgumentNullException(nameof(updates));
         _lifetime = lifetime ?? throw new ArgumentNullException(nameof(lifetime));
         _strings = strings ?? throw new ArgumentNullException(nameof(strings));
@@ -88,7 +90,18 @@ public sealed class UpdateViewModel : ObservableObject
         private set => SetProperty(ref _message, value);
     }
 
-    public string? ReleaseNotes => _available?.Notes;
+    /// <summary>Release notes as plain text (Markdown headings and list markers removed).</summary>
+    public string? ReleaseNotes => _available is null ? null : PlainText(_available.Notes);
+
+    internal static string PlainText(string markdown)
+    {
+        var lines = markdown.Replace("\r", string.Empty, StringComparison.Ordinal).Split('\n')
+            .Select(l => l.TrimEnd())
+            .Select(l => l.TrimStart('#').TrimStart())
+            .Select(l => l.StartsWith("- ", StringComparison.Ordinal) ? "• " + l[2..] : l)
+            .Select(l => l.Replace("`", string.Empty, StringComparison.Ordinal).Replace("**", string.Empty, StringComparison.Ordinal));
+        return string.Join('\n', lines).Trim();
+    }
 
     /// <summary>Silent check at start-up: failures are not shown, only an available update.</summary>
     public Task CheckOnStartupAsync() => IsConfigured ? CheckAsync(userInitiated: false) : Task.CompletedTask;
@@ -131,6 +144,7 @@ public sealed class UpdateViewModel : ObservableObject
         }
         catch (UpdateException ex)
         {
+            _log?.Invoke($"check failed: {ex.Error}: {ex.Message} {ex.InnerException?.Message}");
             if (userInitiated)
             {
                 Message = MessageFor(ex.Error);
@@ -165,11 +179,13 @@ public sealed class UpdateViewModel : ObservableObject
         }
         catch (UpdateException ex)
         {
+            _log?.Invoke($"install failed: {ex.Error}: {ex.Message} {ex.InnerException?.Message}");
             Message = MessageFor(ex.Error);
             State = UpdateState.Failed;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
+            _log?.Invoke($"install failed: {ex.GetType().Name}: {ex.Message}");
             Message = _strings["UpdateInstallFailed"];
             State = UpdateState.Failed;
         }

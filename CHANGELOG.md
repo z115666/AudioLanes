@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones [SemVer](https://semver.org/lang/es/).
 
+## [0.1.4] - 2026-11-24
+### Mejorado
+- Registro paso a paso de las actualizaciones en `%LOCALAPPDATA%\AudioLanes\logs\update.log`.
+- El instalador espera más a que la versión nueva arranque, para dar tiempo a los análisis del antivirus.
+- Las notas de la versión se muestran como texto limpio en la app.
+
 ## [0.1.3] - 2026-11-23
 ### Añadido
 - Instalador `AudioLanes-Setup.exe`: doble clic, permiso de administrador (UAC) y se instala en Archivos de programa con acceso en el menú Inicio; se desinstala desde Configuración › Aplicaciones.

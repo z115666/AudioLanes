@@ -84,6 +84,10 @@ public class UpdateViewModelTests
         Assert.False(vm.CheckCommand.CanExecute(null));
     }
 
+    [Fact]
+    public void Release_notes_are_shown_as_plain_text() =>
+        Assert.Equal("Añadido\n• Instalador Setup.exe\n• Más cosas", UpdateViewModel.PlainText("### Añadido\r\n- Instalador `Setup.exe`\n- **Más** cosas\n"));
+
     private static UpdateInfo Offer() =>
         new(SemVersion.Parse("0.2.0"), new Uri(UpdateTestKit.PackageUrl), new string('a', 64), 10, "notas");
 

@@ -28,6 +28,23 @@ internal static class CrashLog
         }
     }
 
+    /// <summary>Appends an update event to logs/update.log (shared with the installer).</summary>
+    public static void WriteUpdate(string message)
+    {
+        try
+        {
+            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AudioLanes", "logs");
+            Directory.CreateDirectory(dir);
+            File.AppendAllText(Path.Combine(dir, "update.log"), string.Create(CultureInfo.InvariantCulture, $"[{DateTimeOffset.Now:O}] app: {message}{Environment.NewLine}"));
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+    }
+
     public static void Write(Exception? exception)
     {
         if (exception is null)

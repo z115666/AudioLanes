@@ -52,7 +52,7 @@ public partial class App : Application
 
         var updateService = UpdateComposition.Create();
         var failedVersion = UpdateHealth.TakeFailure(UpdateHealth.DefaultWorkDirectory);
-        var updates = new UpdateViewModel(updateService, new AppLifetime(_window.DispatcherQueue), strings, failedVersion);
+        var updates = new UpdateViewModel(updateService, new AppLifetime(_window.DispatcherQueue), strings, failedVersion, CrashLog.WriteUpdate);
 
         _window.Initialize(viewModel, updates);
         _window.Closed += (_, _) => routing.Dispose();
