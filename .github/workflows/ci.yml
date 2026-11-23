@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege by default; the release job asks for write explicitly.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  CI: true
+
+jobs:
+  secrets-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore AudioLanes.sln
+
+      - name: Format check
+        run: dotnet format AudioLanes.sln --verify-no-changes --no-restore --exclude src/AudioLanes.App
+
+      - name: Build libraries (warnings are errors)
+        run: |
+          dotnet build src/AudioLanes.Core -c Release --no-restore
+          dotnet build src/AudioLanes.Presentation -c Release --no-restore
+          dotnet build src/AudioLanes.Windows -c Release --no-restore
+
+      - name: Unit tests + coverage
+        run: dotnet test tests/AudioLanes.Core.Tests -c Release --no-restore --collect:"XPlat Code Coverage" --results-directory TestResults --logger trx
+
+      - name: Vulnerable dependencies (fails on any finding)
+        shell: pwsh
+        run: |
+          $out = dotnet list AudioLanes.sln package --vulnerable --include-transitive 2>&1 | Out-String
+          Write-Host $out
+          if ($out -match 'has the following vulnerable packages') { exit 1 }
+
+      - name: Publish app (win-x64, self-contained)
+        run: dotnet publish src/AudioLanes.App -c Release -r win-x64 -p:Platform=x64 -o publish/win-x64
+
+      - name: Package + checksum
+        shell: pwsh
+        run: |
+          $version = if ('${{ github.ref_type }}' -eq 'tag') { '${{ github.ref_name }}' } else { "dev-$('${{ github.sha }}'.Substring(0,7))" }
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          $zip = "artifacts/AudioLanes-$version-win-x64.zip"
+          Compress-Archive -Path publish/win-x64/* -DestinationPath $zip
+          (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() + "  " + (Split-Path $zip -Leaf) | Out-File -Encoding ascii "$zip.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audiolanes-win-x64
+          path: artifacts/
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: TestResults/
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [secrets-scan, build-test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: audiolanes-win-x64
+          path: artifacts
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "${GITHUB_REF_NAME}" artifacts/* --repo "${GITHUB_REPOSITORY}" --title "AudioLanes ${GITHUB_REF_NAME}" --notes "See CHANGELOG.md"

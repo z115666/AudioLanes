@@ -1,0 +1,47 @@
+<p align="center"><img src="docs/logo.png" width="96" alt="Logo de AudioLanes"></p>
+
+<h1 align="center">AudioLanes</h1>
+<p align="center">Elige por dónde suena cada aplicación de Windows: el navegador por los auriculares y la música por los altavoces, a la vez.</p>
+<p align="center"><a href="README.md">English</a></p>
+
+---
+
+## Funciones
+- **Una salida por aplicación**: auriculares, altavoces, HDMI… cada app suena donde elijas, simultáneamente.
+- **Recordar**: fija una app a un dispositivo y AudioLanes lo reaplica cada vez que la app vuelve a sonar.
+- **Volumen y silencio por aplicación**.
+- **Interfaz WinUI 3 minimalista y responsive**: Mica, tema claro/oscuro/alto contraste, teclado y Narrador, español/inglés.
+- **Segura por diseño**: sin permisos de administrador, sin red, sin telemetría, configuración validada con copia de seguridad automática.
+
+## Requisitos
+Windows 10 1803 o posterior / Windows 11 (x64).
+
+## Uso
+1. Ejecuta `AudioLanes.exe`.
+2. Pon a sonar tus aplicaciones: aparecerán en la lista.
+3. Elige la salida en el selector de cada una. Pulsa la chincheta para recordarla.
+
+## Compilar
+- Visual Studio 2022 (17.8+) con las cargas **Desarrollo de escritorio de .NET** y **Desarrollo de aplicaciones WinUI**, o
+- SDK de .NET 8 en Windows:
+  ```powershell
+  dotnet test tests/AudioLanes.Core.Tests
+  dotnet publish src/AudioLanes.App -c Release -r win-x64 -p:Platform=x64 -o publish
+  ```
+
+## Estructura
+| Proyecto | Función |
+|----------|---------|
+| `AudioLanes.Core` | Dominio, motor de enrutado, persistencia de reglas, validación (multiplataforma) |
+| `AudioLanes.Presentation` | ViewModels independientes de la UI y con tests |
+| `AudioLanes.Windows` | Interop con Core Audio y enrutado por aplicación |
+| `AudioLanes.App` | Aplicación de escritorio WinUI 3 |
+| `tests/AudioLanes.Core.Tests` | Tests xUnit |
+
+Documentación de ingeniería: [requisitos](docs/REQUIREMENTS.md) · [arquitectura](docs/ARCHITECTURE.md) · [modelo de amenazas](docs/THREAT_MODEL.md) · [SDLC](docs/SDLC.md) · [pruebas](docs/TESTING.md).
+
+## Cómo funciona
+AudioLanes usa el mismo mecanismo que *Configuración › Sonido › Volumen de aplicaciones y preferencias de dispositivo* (ver [ADR-0002](docs/adr/0002-undocumented-audio-policy-api.md)). Algunas apps solo cambian de salida en la siguiente reproducción o tras reiniciarse.
+
+## Licencia
+Copyright © 2026 Alberto. Todos los derechos reservados. Ver [LICENSE](LICENSE).

@@ -1,0 +1,57 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{D0F014E3-66D8-4B44-9AC7-AF70DD1FB712}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AudioLanes.Core", "src\AudioLanes.Core\AudioLanes.Core.csproj", "{96843EBB-E39C-47AB-ADB5-8AD6814F85B0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AudioLanes.Presentation", "src\AudioLanes.Presentation\AudioLanes.Presentation.csproj", "{5BFDA888-F1D0-4501-A9A8-1FDD17D39089}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AudioLanes.Windows", "src\AudioLanes.Windows\AudioLanes.Windows.csproj", "{68C0AE41-E334-4DD6-B1BF-0F099E6AA411}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AudioLanes.App", "src\AudioLanes.App\AudioLanes.App.csproj", "{816F9007-6CC6-43CD-BEAB-BFBC4327C2B2}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{1AC13451-00D3-479F-92E1-F6711DAAF62A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AudioLanes.Core.Tests", "tests\AudioLanes.Core.Tests\AudioLanes.Core.Tests.csproj", "{12849E15-5F3B-4E33-B8A8-7C268A97BE44}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{96843EBB-E39C-47AB-ADB5-8AD6814F85B0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{96843EBB-E39C-47AB-ADB5-8AD6814F85B0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{96843EBB-E39C-47AB-ADB5-8AD6814F85B0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{96843EBB-E39C-47AB-ADB5-8AD6814F85B0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5BFDA888-F1D0-4501-A9A8-1FDD17D39089}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5BFDA888-F1D0-4501-A9A8-1FDD17D39089}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5BFDA888-F1D0-4501-A9A8-1FDD17D39089}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5BFDA888-F1D0-4501-A9A8-1FDD17D39089}.Release|Any CPU.Build.0 = Release|Any CPU
+		{68C0AE41-E334-4DD6-B1BF-0F099E6AA411}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{68C0AE41-E334-4DD6-B1BF-0F099E6AA411}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{68C0AE41-E334-4DD6-B1BF-0F099E6AA411}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{68C0AE41-E334-4DD6-B1BF-0F099E6AA411}.Release|Any CPU.Build.0 = Release|Any CPU
+		{816F9007-6CC6-43CD-BEAB-BFBC4327C2B2}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{816F9007-6CC6-43CD-BEAB-BFBC4327C2B2}.Debug|Any CPU.Build.0 = Debug|x64
+		{816F9007-6CC6-43CD-BEAB-BFBC4327C2B2}.Release|Any CPU.ActiveCfg = Release|x64
+		{816F9007-6CC6-43CD-BEAB-BFBC4327C2B2}.Release|Any CPU.Build.0 = Release|x64
+		{12849E15-5F3B-4E33-B8A8-7C268A97BE44}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{12849E15-5F3B-4E33-B8A8-7C268A97BE44}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{12849E15-5F3B-4E33-B8A8-7C268A97BE44}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{12849E15-5F3B-4E33-B8A8-7C268A97BE44}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{96843EBB-E39C-47AB-ADB5-8AD6814F85B0} = {D0F014E3-66D8-4B44-9AC7-AF70DD1FB712}
+		{5BFDA888-F1D0-4501-A9A8-1FDD17D39089} = {D0F014E3-66D8-4B44-9AC7-AF70DD1FB712}
+		{68C0AE41-E334-4DD6-B1BF-0F099E6AA411} = {D0F014E3-66D8-4B44-9AC7-AF70DD1FB712}
+		{816F9007-6CC6-43CD-BEAB-BFBC4327C2B2} = {D0F014E3-66D8-4B44-9AC7-AF70DD1FB712}
+		{12849E15-5F3B-4E33-B8A8-7C268A97BE44} = {1AC13451-00D3-479F-92E1-F6711DAAF62A}
+	EndGlobalSection
+EndGlobal

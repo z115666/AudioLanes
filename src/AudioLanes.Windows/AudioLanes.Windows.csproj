@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <!-- InteropCompileCheck=true compiles the interop layer as plain net8.0 so it can be checked on Linux/macOS agents. -->
+    <TargetFramework Condition="'$(InteropCompileCheck)' == 'true'">net8.0</TargetFramework>
+    <RootNamespace>AudioLanes.Windows</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AudioLanes.Core\AudioLanes.Core.csproj" />
+  </ItemGroup>
+</Project>

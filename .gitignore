@@ -1,0 +1,17 @@
+# Build output
+bin/
+obj/
+artifacts/
+publish/
+*.user
+*.suo
+.vs/
+.vscode/
+*.binlog
+TestResults/
+# Local-only test harness (CI uses real xUnit)
+tests/_shim/
+# Never commit
+*.pfx
+*.snk
+.env
