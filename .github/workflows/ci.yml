@@ -52,8 +52,11 @@ jobs:
           if (Get-ChildItem -Recurse -Filter packages.lock.json -Path src, tests) { dotnet restore AudioLanes.sln --locked-mode }
           else { Write-Host '::warning::No packages.lock.json committed yet: restoring unlocked'; dotnet restore AudioLanes.sln }
 
+      # Formatting and code style only: analyzers are enforced by the build (warnings as errors).
       - name: Format check
-        run: dotnet format AudioLanes.sln --verify-no-changes --no-restore --exclude src/AudioLanes.App
+        run: |
+          dotnet format whitespace AudioLanes.sln --verify-no-changes --exclude src/AudioLanes.App
+          dotnet format style AudioLanes.sln --verify-no-changes --no-restore --exclude src/AudioLanes.App
 
       - name: Build libraries (warnings are errors)
         run: |
