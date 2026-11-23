@@ -18,6 +18,19 @@
 │ Core Audio (IMMDeviceEnumerator, IAudioSessionManager2, ...)             │
 │ AudioPolicyConfig (API no documentada, aislada; ADR-0002)                │
 └─────────────────────────────────────────────────────────────────────────┘
+
+┌──────────── AudioLanes.Updater (NativeAOT, proceso aparte) ─────────────┐
+│ Sustituye la carpeta de la app, comprueba que arranca, revierte si falla │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+## Flujo de actualización (ADR-0005)
+```
+App ──HTTPS──► latest.json + .sig ──► firma ECDSA ✔ ──► versión > actual ✔
+    ──HTTPS──► paquete .zip ──► SHA-256 ✔ ──► extracción segura ──► staged/
+    ──lanza──► Updater ──(app se cierra)──► carpeta → .previous, staged → carpeta
+                         └► arranca nueva ──► health.txt ✔ → fin
+                                           └► ✘ → restaura .previous + aviso
 ```
 
 ## Principios de UI aplicados
@@ -39,3 +52,4 @@
 - [ADR-0002](adr/0002-undocumented-audio-policy-api.md) API de política de audio no documentada
 - [ADR-0003](adr/0003-polling-instead-of-com-callbacks.md) Sondeo en lugar de callbacks COM
 - [ADR-0004](adr/0004-no-third-party-runtime-dependencies.md) Sin dependencias de terceros en tiempo de ejecución
+- [ADR-0005](adr/0005-signed-self-update.md) Actualización automática firmada con reversión

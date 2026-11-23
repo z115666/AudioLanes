@@ -10,16 +10,21 @@
 - **Una salida por aplicación**: auriculares, altavoces, HDMI… cada app suena donde elijas, simultáneamente.
 - **Recordar**: fija una app a un dispositivo y AudioLanes lo reaplica cada vez que la app vuelve a sonar.
 - **Volumen y silencio por aplicación**.
+- **Actualización con un clic**: firmada, verificada, instalada y reiniciada automáticamente, y con vuelta atrás sola si una versión nueva no arranca.
 - **Interfaz WinUI 3 minimalista y responsive**: Mica, tema claro/oscuro/alto contraste, teclado y Narrador, español/inglés.
-- **Segura por diseño**: sin permisos de administrador, sin red, sin telemetría, configuración validada con copia de seguridad automática.
+- **Segura por diseño**: sin permisos de administrador, sin telemetría, red solo para actualizaciones firmadas, configuración validada con copia de seguridad automática.
 
 ## Requisitos
 Windows 10 1803 o posterior / Windows 11 (x64).
+
+## Instalación
+Descarga el zip de la última versión y extráelo en `%LOCALAPPDATA%\Programs\AudioLanes` (vale cualquier carpeta en la que puedas escribir; evita `Archivos de programa` para que las actualizaciones no pidan permisos de administrador). Ancla `AudioLanes.exe` a Inicio o a la barra de tareas.
 
 ## Uso
 1. Ejecuta `AudioLanes.exe`.
 2. Pon a sonar tus aplicaciones: aparecerán en la lista.
 3. Elige la salida en el selector de cada una. Pulsa la chincheta para recordarla.
+4. Cuando salga una versión nueva, un aviso te ofrecerá **Actualizar y reiniciar**.
 
 ## Compilar
 - Visual Studio 2022 (17.8+) con las cargas **Desarrollo de escritorio de .NET** y **Desarrollo de aplicaciones WinUI**, o
@@ -35,6 +40,7 @@ Windows 10 1803 o posterior / Windows 11 (x64).
 | `AudioLanes.Core` | Dominio, motor de enrutado, persistencia de reglas, validación (multiplataforma) |
 | `AudioLanes.Presentation` | ViewModels independientes de la UI y con tests |
 | `AudioLanes.Windows` | Interop con Core Audio y enrutado por aplicación |
+| `AudioLanes.Updater` | Instalador con reversión automática (NativeAOT) |
 | `AudioLanes.App` | Aplicación de escritorio WinUI 3 |
 | `tests/AudioLanes.Core.Tests` | Tests xUnit |
 

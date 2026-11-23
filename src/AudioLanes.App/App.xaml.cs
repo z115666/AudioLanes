@@ -1,5 +1,6 @@
 using AudioLanes.Core.Persistence;
 using AudioLanes.Core.Routing;
+using AudioLanes.Core.Updates;
 using AudioLanes.Presentation.Localization;
 using AudioLanes.Presentation.ViewModels;
 using AudioLanes.Windows;
@@ -45,9 +46,22 @@ public partial class App : Application
             new RuleBook(new JsonRuleStore(JsonRuleStore.DefaultPath)));
 
         _window = new MainWindow();
-        var viewModel = new MainViewModel(engine, new DialogPrompts(_window), Strings.Current);
-        _window.Initialize(viewModel);
+        var strings = Strings.Current;
+        var viewModel = new MainViewModel(engine, new DialogPrompts(_window), strings);
+
+        var updateService = UpdateComposition.Create();
+        var failedVersion = UpdateHealth.TakeFailure(UpdateHealth.DefaultWorkDirectory);
+        var updates = new UpdateViewModel(updateService, new AppLifetime(_window.DispatcherQueue), strings, failedVersion);
+
+        _window.Initialize(viewModel, updates);
         _window.Closed += (_, _) => routing.Dispose();
         _window.Activate();
+
+        // Tell a waiting installer that this version started correctly (enables automatic rollback otherwise).
+        UpdateHealth.MarkStarted(UpdateHealth.DefaultWorkDirectory, updateService.CurrentVersion);
+
+        // One silent check per launch, after the UI is up.
+        await Task.Delay(TimeSpan.FromSeconds(5));
+        await updates.CheckOnStartupAsync();
     }
 }

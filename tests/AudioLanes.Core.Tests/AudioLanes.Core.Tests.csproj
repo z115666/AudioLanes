@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\AudioLanes.Core\AudioLanes.Core.csproj" />
     <ProjectReference Include="..\..\src\AudioLanes.Presentation\AudioLanes.Presentation.csproj" />
+    <ProjectReference Include="..\..\src\AudioLanes.Updater\AudioLanes.Updater.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

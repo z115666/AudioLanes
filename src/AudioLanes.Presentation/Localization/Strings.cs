@@ -27,6 +27,17 @@ public sealed class Strings
         ["Cancel"] = "Cancelar",
         ["ResetDone"] = "Todas las aplicaciones usan la salida predeterminada",
         ["AppsCount"] = "{0} aplicaciones con audio",
+        ["VersionLabel"] = "Versión {0}",
+        ["UpdateAvailable"] = "Nueva versión {0} disponible",
+        ["UpToDate"] = "Tienes la última versión ({0})",
+        ["Downloading"] = "Descargando la versión {0}…",
+        ["Installing"] = "Instalando la versión {0}. AudioLanes se reiniciará.",
+        ["UpdateRolledBack"] = "La versión {0} no arrancó correctamente y se ha vuelto a la anterior",
+        ["UpdateNetwork"] = "No se pudo conectar con el servidor de actualizaciones",
+        ["UpdateTampered"] = "La actualización no superó la verificación de seguridad y se ha descartado",
+        ["UpdateNotConfigured"] = "Las actualizaciones no están configuradas en esta compilación",
+        ["UpdateInstallFailed"] = "No se pudo instalar la actualización",
+        ["UpdateInstallLocation"] = "No se puede actualizar desde esta carpeta. Mueve AudioLanes a %LOCALAPPDATA%\\Programs\\AudioLanes",
     };
 
     private static readonly Dictionary<string, string> En = new(StringComparer.Ordinal)
@@ -48,6 +59,17 @@ public sealed class Strings
         ["Cancel"] = "Cancel",
         ["ResetDone"] = "All apps use the default output",
         ["AppsCount"] = "{0} apps playing audio",
+        ["VersionLabel"] = "Version {0}",
+        ["UpdateAvailable"] = "New version {0} available",
+        ["UpToDate"] = "You have the latest version ({0})",
+        ["Downloading"] = "Downloading version {0}…",
+        ["Installing"] = "Installing version {0}. AudioLanes will restart.",
+        ["UpdateRolledBack"] = "Version {0} did not start correctly and the previous version was restored",
+        ["UpdateNetwork"] = "Could not reach the update server",
+        ["UpdateTampered"] = "The update failed the security check and was discarded",
+        ["UpdateNotConfigured"] = "Updates are not configured in this build",
+        ["UpdateInstallFailed"] = "The update could not be installed",
+        ["UpdateInstallLocation"] = "Cannot update from this folder. Move AudioLanes to %LOCALAPPDATA%\\Programs\\AudioLanes",
     };
 
     private readonly Dictionary<string, string> _table;

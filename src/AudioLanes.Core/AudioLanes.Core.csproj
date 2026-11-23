@@ -4,6 +4,9 @@
     <RootNamespace>AudioLanes.Core</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Updates\update-public-key.pem" LogicalName="AudioLanes.Core.Updates.update-public-key.pem" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="AudioLanes.Core.Tests" />
   </ItemGroup>
 </Project>

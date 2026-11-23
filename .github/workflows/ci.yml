@@ -52,6 +52,7 @@ jobs:
           dotnet build src/AudioLanes.Core -c Release --no-restore
           dotnet build src/AudioLanes.Presentation -c Release --no-restore
           dotnet build src/AudioLanes.Windows -c Release --no-restore
+          dotnet build src/AudioLanes.Updater -c Release --no-restore
 
       - name: Unit tests + coverage
         run: dotnet test tests/AudioLanes.Core.Tests -c Release --no-restore --collect:"XPlat Code Coverage" --results-directory TestResults --logger trx
@@ -63,15 +64,28 @@ jobs:
           Write-Host $out
           if ($out -match 'has the following vulnerable packages') { exit 1 }
 
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          if ('${{ github.ref_type }}' -eq 'tag') { $v = '${{ github.ref_name }}'.TrimStart('v') } else { $v = (Select-Xml -Path Directory.Build.props -XPath '//Version').Node.InnerText }
+          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid version '$v'" }
+          "value=$v" >> $env:GITHUB_OUTPUT
+
       - name: Publish app (win-x64, self-contained)
-        run: dotnet publish src/AudioLanes.App -c Release -r win-x64 -p:Platform=x64 -o publish/win-x64
+        run: dotnet publish src/AudioLanes.App -c Release -r win-x64 -p:Platform=x64 -p:Version=${{ steps.version.outputs.value }} -o publish/win-x64
+
+      - name: Publish installer (NativeAOT)
+        shell: pwsh
+        run: |
+          dotnet publish src/AudioLanes.Updater -c Release -r win-x64 -p:PublishAot=true -p:Version=${{ steps.version.outputs.value }} -o publish/updater
+          Copy-Item publish/updater/AudioLanes.Updater.exe publish/win-x64/
 
       - name: Package + checksum
         shell: pwsh
         run: |
-          $version = if ('${{ github.ref_type }}' -eq 'tag') { '${{ github.ref_name }}' } else { "dev-$('${{ github.sha }}'.Substring(0,7))" }
+          $zip = "artifacts/AudioLanes-v${{ steps.version.outputs.value }}-win-x64.zip"
           New-Item -ItemType Directory -Force artifacts | Out-Null
-          $zip = "artifacts/AudioLanes-$version-win-x64.zip"
           Compress-Archive -Path publish/win-x64/* -DestinationPath $zip
           (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() + "  " + (Split-Path $zip -Leaf) | Out-File -Encoding ascii "$zip.sha256"
 
@@ -94,11 +108,51 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           name: audiolanes-win-x64
           path: artifacts
-      - name: Create GitHub release
+
+      - name: Build and sign update manifest
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          version="${GITHUB_REF_NAME#v}"
+          zip="artifacts/AudioLanes-v${version}-win-x64.zip"
+          test -f "$zip"
+          test -n "$UPDATE_SIGNING_KEY" || { echo "::error::UPDATE_SIGNING_KEY secret is missing"; exit 1; }
+          key="$(mktemp)"
+          trap 'shred -u "$key" 2>/dev/null || rm -f "$key"' EXIT
+          printf '%s\n' "$UPDATE_SIGNING_KEY" > "$key"
+
+          # Guard: the key must match the public key compiled into the app.
+          openssl pkey -in "$key" -pubout -out derived.pem
+          diff <(tr -d '\r' < derived.pem) <(tr -d '\r' < src/AudioLanes.Core/Updates/update-public-key.pem; echo) >/dev/null \
+            || { echo "::error::Signing key does not match update-public-key.pem"; exit 1; }
+
+          sha="$(sha256sum "$zip" | cut -d' ' -f1)"
+          size="$(stat -c%s "$zip")"
+          url="https://github.com/${{ vars.RELEASES_REPO || 'z115666/AudioLanes-releases' }}/releases/download/${GITHUB_REF_NAME}/$(basename "$zip")"
+          notes="$(awk -v v="## [${version}]" 'index($0,v)==1{f=1;next} /^## \[/{f=0} f' CHANGELOG.md | head -c 3500)"
+          jq -n --arg v "$version" --arg u "$url" --arg s "$sha" --argjson z "$size" --arg n "$notes" \
+            '{schemaVersion:1, version:$v, url:$u, sha256:$s, size:$z, notes:$n}' > artifacts/latest.json
+          openssl dgst -sha256 -sign "$key" -out sig.der artifacts/latest.json
+          openssl dgst -sha256 -verify derived.pem -signature sig.der artifacts/latest.json
+          base64 -w0 sig.der > artifacts/latest.json.sig
+
+      - name: Release in the private source repository
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "${GITHUB_REF_NAME}" artifacts/* --repo "${GITHUB_REPOSITORY}" --title "AudioLanes ${GITHUB_REF_NAME}" --notes "See CHANGELOG.md"
+        run: gh release create "${GITHUB_REF_NAME}" artifacts/* --repo "${GITHUB_REPOSITORY}" --title "AudioLanes ${GITHUB_REF_NAME}" --notes-file <(jq -r .notes artifacts/latest.json)
+
+      - name: Publish binaries to the public update channel
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          test -n "$GH_TOKEN" || { echo "::error::RELEASES_TOKEN secret is missing"; exit 1; }
+          gh release create "${GITHUB_REF_NAME}" artifacts/* --repo "${{ vars.RELEASES_REPO || 'z115666/AudioLanes-releases' }}" \
+            --title "AudioLanes ${GITHUB_REF_NAME}" --notes-file <(jq -r .notes artifacts/latest.json) --latest

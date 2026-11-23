@@ -9,7 +9,7 @@ Only the latest release receives fixes. / Solo la última versión recibe correc
 
 ## Security properties
 - Runs without administrator rights (`asInvoker`). / Sin privilegios de administrador.
-- No network access, no telemetry. / Sin red ni telemetría.
+- No telemetry. Network is only used for HTTPS update checks against GitHub; updates are ECDSA-signed and SHA-256 verified. / Sin telemetría. Red solo para buscar actualizaciones en GitHub por HTTPS; firmadas con ECDSA y verificadas con SHA-256.
 - Settings stored only in `%LOCALAPPDATA%\AudioLanes\`. / Configuración solo en `%LOCALAPPDATA%\AudioLanes\`.
 
 See / Ver [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).

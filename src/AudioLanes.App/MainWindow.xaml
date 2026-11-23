@@ -14,6 +14,7 @@
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
       <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
@@ -60,6 +61,13 @@
                 <FontIcon Glyph="&#xE713;" />
               </MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem x:Uid="CheckUpdatesItem" Text="Buscar actualizaciones" Command="{x:Bind Updates.CheckCommand}">
+              <MenuFlyoutItem.Icon>
+                <FontIcon Glyph="&#xE895;" />
+              </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="{x:Bind Updates.CurrentVersionText, Mode=OneWay}" IsEnabled="False" />
           </MenuFlyout>
         </Button.Flyout>
       </Button>
@@ -71,8 +79,29 @@
              Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
              IsOpen="{x:Bind ViewModel.ShowUnsupportedWarning, Mode=OneWay}" />
 
+
+    <!-- Update banner: one click downloads, verifies, installs and restarts -->
+    <InfoBar Grid.Row="3" Margin="16,0,16,8" IsClosable="True"
+             IsOpen="{x:Bind Updates.IsBannerVisible, Mode=OneWay}"
+             Severity="{x:Bind SeverityFor(Updates.State), Mode=OneWay}"
+             Title="{x:Bind Updates.Message, Mode=OneWay}"
+             Message="{x:Bind Updates.ReleaseNotes, Mode=OneWay}"
+             Closed="OnUpdateBannerClosed"
+             AutomationProperties.LiveSetting="Polite">
+      <InfoBar.ActionButton>
+        <Button x:Uid="InstallUpdateButton" Content="Actualizar y reiniciar"
+                Style="{StaticResource AccentButtonStyle}"
+                Command="{x:Bind Updates.InstallCommand}"
+                Visibility="{x:Bind Updates.IsInstallVisible, Mode=OneWay}" />
+      </InfoBar.ActionButton>
+      <ProgressBar Margin="0,0,0,12" Minimum="0" Maximum="100"
+                   Value="{x:Bind Updates.Progress, Mode=OneWay}"
+                   Visibility="{x:Bind Updates.IsProgressVisible, Mode=OneWay}"
+                   x:Uid="UpdateProgress" AutomationProperties.Name="Progreso de la actualización" />
+    </InfoBar>
+
     <!-- App list -->
-    <ListView Grid.Row="3" x:Name="AppList" Padding="16,0,16,0"
+    <ListView Grid.Row="4" x:Name="AppList" Padding="16,0,16,0"
               ItemsSource="{x:Bind ViewModel.Apps}" SelectionMode="None" IsItemClickEnabled="False"
               x:Uid="AppList" AutomationProperties.Name="Aplicaciones con audio">
       <ListView.ItemContainerStyle>
@@ -91,7 +120,7 @@
     </ListView>
 
     <!-- Empty state -->
-    <StackPanel Grid.Row="3" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" MaxWidth="320"
+    <StackPanel Grid.Row="4" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" MaxWidth="320"
                 Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}">
       <FontIcon Glyph="&#xE8D6;" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
       <TextBlock x:Uid="EmptyTitle" Text="Nada sonando" HorizontalAlignment="Center" Style="{StaticResource SubtitleTextBlockStyle}" />
@@ -100,7 +129,7 @@
     </StackPanel>
 
     <!-- Status bar -->
-    <TextBlock Grid.Row="4" Margin="16,4,16,12" Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+    <TextBlock Grid.Row="5" Margin="16,4,16,12" Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
                Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
   </Grid>

@@ -11,8 +11,10 @@
 | TB1 | Sistema operativo → app | Ids y nombres de dispositivos, PIDs, nombres/descripciones de procesos, nombres de sesión |
 | TB2 | Disco → app | `rules.json` / `rules.json.bak` (cualquier proceso del usuario puede modificarlos) |
 | TB3 | Usuario → app | Texto de búsqueda, selección de dispositivo, volumen |
+| TB4 | Internet → app | `latest.json`, su firma y el paquete `.zip` de actualización |
+| TB5 | App → instalador | Argumentos de línea de comandos y carpeta `staged` |
 
-La app **no** tiene frontera de red: no abre sockets ni hace peticiones.
+La única salida de red es HTTPS a `github.com` y sus CDN de descargas, para actualizaciones (ADR-0005).
 
 ## Amenazas y controles
 | STRIDE | Amenaza | Control | Estado |
@@ -27,8 +29,15 @@ La app **no** tiene frontera de red: no abre sockets ni hace peticiones.
 | D | API no documentada cambia y provoca fallo | Detección de capacidad al arrancar, degradación controlada (ADR-0002) | Mitigado |
 | D | Llamada COM bloqueante congela la UI | Todas las llamadas fuera del hilo de UI; reentrada evitada en refresco y comandos | Mitigado |
 | E | La app pide elevación o lanza comandos | Manifiesto `asInvoker`; el único lanzamiento es la URI fija `ms-settings:apps-volume` | Mitigado |
+| S/T | Actualización maliciosa (repo de *releases* comprometido, MITM, DNS) | Firma ECDSA P-256 del manifiesto con clave pública compilada; SHA-256 del paquete dentro del manifiesto firmado; solo HTTPS y hosts permitidos, revalidados tras redirecciones | Mitigado · tests |
+| T | *Downgrade*/repetición de un manifiesto antiguo firmado | Solo se acepta una versión estrictamente mayor que la instalada | Mitigado · tests |
+| T | *Zip slip* o *zip bomb* en el paquete | Rutas relativas validadas dentro del destino, sin `..`, `:` ni absolutas; límites de tamaño real/declarado y de número de entradas | Mitigado · tests |
+| E | Abuso del instalador con argumentos manipulados | Rutas absolutas obligatorias, `source` dentro de `work`, `target` sin solapar y con `AudioLanes.exe`; lanzado sin *shell* (`ArgumentList`) | Mitigado · tests |
+| D | Versión nueva que no arranca deja la app inutilizable | Marca de salud con versión y reversión automática a `.previous`; la anterior se conserva | Mitigado · tests |
+| I | Robo de la clave de firma | Solo en secretos de GitHub; el script la envía por *stdin* sin tocar disco; guarda en CI que compara con la pública del repo | Mitigado |
 | E | Dependencia comprometida | Sin dependencias de terceros en runtime (ADR-0004), Dependabot, auditoría de vulnerables en CI, *lock files* | Mitigado |
 
 ## Riesgos residuales
 - Acciones de GitHub referenciadas por versión mayor (no por SHA). Dependabot las actualiza; fijar a SHA antes de distribuir binarios fuera del uso personal.
-- Binario sin firma de código: SmartScreen avisará en el primer arranque.
+- Binario sin firma Authenticode: SmartScreen puede avisar al arrancar versiones nuevas.
+- Si se roba `UPDATE_SIGNING_KEY` y el token de publicación, se podría distribuir una actualización maliciosa: proteger la cuenta de GitHub con 2FA/passkey y usar un token *fine-grained* limitado al repo de *releases*.

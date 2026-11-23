@@ -22,4 +22,7 @@
   <data name="OutputLabel" xml:space="preserve"><value>Audio output for {0}</value></data>
   <data name="MuteLabel" xml:space="preserve"><value>Mute {0}</value></data>
   <data name="VolumeLabel" xml:space="preserve"><value>Volume of {0}</value></data>
+  <data name="InstallUpdateButton.Content" xml:space="preserve"><value>Update and restart</value></data>
+  <data name="CheckUpdatesItem.Text" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="UpdateProgress.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Update progress</value></data>
 </root>

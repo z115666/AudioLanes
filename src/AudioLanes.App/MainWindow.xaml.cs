@@ -2,6 +2,7 @@ using AudioLanes.Presentation.ViewModels;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Windows.Graphics;
 
 namespace AudioLanes.App;
@@ -24,9 +25,12 @@ public sealed partial class MainWindow : Window
 
     public MainViewModel ViewModel { get; private set; } = null!;
 
-    public void Initialize(MainViewModel viewModel)
+    public UpdateViewModel Updates { get; private set; } = null!;
+
+    public void Initialize(MainViewModel viewModel, UpdateViewModel updates)
     {
         ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
+        Updates = updates ?? throw new ArgumentNullException(nameof(updates));
         Bindings.Update();
 
         _timer = DispatcherQueue.CreateTimer();
@@ -59,6 +63,17 @@ public sealed partial class MainWindow : Window
         var dpi = NativeWindowMethods.GetDpiForWindow(hwnd);
         return dpi == 0 ? 1.0 : dpi / 96.0;
     }
+
+    // ---- x:Bind functions for the update banner ----
+
+    public static InfoBarSeverity SeverityFor(UpdateState state) => state switch
+    {
+        UpdateState.Failed => InfoBarSeverity.Error,
+        UpdateState.UpToDate => InfoBarSeverity.Success,
+        _ => InfoBarSeverity.Informational,
+    };
+
+    private void OnUpdateBannerClosed(InfoBar sender, InfoBarClosedEventArgs args) => Updates.Dismiss();
 
     private async void OnOpenSoundSettings(object sender, RoutedEventArgs e)
     {

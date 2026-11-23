@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tiny installer that replaces the app folder after the app exits.
+       Published with -p:PublishAot=true (CI) so it runs without the app's runtime. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>AudioLanes.Updater</RootNamespace>
+    <AssemblyName>AudioLanes.Updater</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AudioLanes.Core.Tests" />
+  </ItemGroup>
+</Project>

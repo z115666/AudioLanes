@@ -10,4 +10,5 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Búsqueda, restablecer todo con confirmación, acceso a la configuración de sonido de Windows.
 - Interfaz WinUI 3 minimalista y responsive (Mica, tema claro/oscuro, alto contraste, teclado, Narrador), en español e inglés.
 - Persistencia atómica con copia `.bak` y validación estricta.
-- CI: tests, formato, paquetes vulnerables, secretos, empaquetado con SHA-256 y *releases* por tag.
+- Actualización con un clic: aviso de nueva versión al arrancar, descarga verificada (firma ECDSA + SHA-256), instalación y reinicio automáticos, con vuelta automática a la versión anterior si la nueva no arranca.
+- CI: tests, formato, paquetes vulnerables, secretos, empaquetado con SHA-256, manifiesto firmado y *releases* por tag.

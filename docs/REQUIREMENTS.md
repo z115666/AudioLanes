@@ -15,13 +15,15 @@ Con varias aplicaciones sonando a la vez, Windows envía todo a la salida predet
 | RF-07 | Buscar aplicaciones | Filtro por nombre visible o ejecutable |
 | RF-08 | Restablecer todo | Con confirmación; todas las apps a predeterminado y reglas borradas |
 | RF-09 | Dispositivo desconectado | La app pasa a mostrar "Predeterminado"; la regla se conserva y se reaplica al reconectar |
+| RF-10 | Actualización con un clic | Al arrancar se comprueba si hay versión nueva; "Actualizar y reiniciar" descarga, verifica, instala y reabre la app sin más pasos |
+| RF-11 | Reversión automática | Si la versión nueva no arranca correctamente, se restaura la anterior y se informa al usuario |
 
 ## Requisitos no funcionales
 | ID | Requisito |
 |----|-----------|
 | RNF-01 | Windows 10 1803+ / Windows 11, x64 (ARM64 compilable) |
 | RNF-02 | Sin privilegios de administrador (`asInvoker`) |
-| RNF-03 | Sin red: la app no abre conexiones ni envía telemetría |
+| RNF-03 | Red mínima: solo HTTPS a GitHub para buscar y descargar actualizaciones firmadas (ADR-0005). Sin telemetría ni datos del usuario en las peticiones |
 | RNF-04 | Interfaz minimalista y *responsive*: diseño en una línea ≥ 640 px y apilado por debajo |
 | RNF-05 | Accesible: navegable con teclado, nombres de automatización en todos los controles, compatible con alto contraste y tema claro/oscuro |
 | RNF-06 | Bilingüe es/en según el idioma de Windows |
@@ -30,4 +32,4 @@ Con varias aplicaciones sonando a la vez, Windows envía todo a la salida predet
 | RNF-09 | Una sola instancia |
 
 ## Fuera de alcance (0.1)
-Icono en la bandeja del sistema, inicio con Windows, enrutado de micrófonos, versión macOS (ver ADR-0001).
+Icono en la bandeja del sistema, inicio con Windows, enrutado de micrófonos, versión macOS (ver ADR-0001), firma Authenticode.
