@@ -25,10 +25,10 @@ jobs:
   secrets-scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Findings fail the job and are shown in the log; no SARIF artifact (saves Actions storage quota).
@@ -40,9 +40,9 @@ jobs:
     permissions:
       contents: write # only used by the release steps on tags
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
@@ -131,7 +131,7 @@ jobs:
           Get-ChildItem store
 
       # Convenience download for non-release builds. Never blocks the pipeline (storage quota).
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: github.ref_type != 'tag'
         continue-on-error: true
         with:
@@ -139,7 +139,7 @@ jobs:
           path: artifacts/
           retention-days: 3
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         continue-on-error: true
         with:
