@@ -109,6 +109,27 @@ jobs:
           $setup = "artifacts/AudioLanes-Setup-v${{ steps.version.outputs.value }}.exe"
           (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower() + "  " + (Split-Path $setup -Leaf) | Out-File -Encoding ascii "$setup.sha256"
 
+      - name: Build Microsoft Store package (MSIX upload)
+        shell: pwsh
+        env:
+          STORE_IDENTITY_NAME: ${{ vars.STORE_IDENTITY_NAME }}
+          STORE_PUBLISHER: ${{ vars.STORE_PUBLISHER }}
+          STORE_PUBLISHER_DISPLAY_NAME: ${{ vars.STORE_PUBLISHER_DISPLAY_NAME }}
+        run: |
+          $manifest = 'src/AudioLanes.App/Package/Package.appxmanifest'
+          [xml]$xml = Get-Content $manifest
+          $xml.Package.Identity.Version = '${{ steps.version.outputs.value }}.0'
+          if ($env:STORE_IDENTITY_NAME) { $xml.Package.Identity.Name = $env:STORE_IDENTITY_NAME }
+          if ($env:STORE_PUBLISHER) { $xml.Package.Identity.Publisher = $env:STORE_PUBLISHER }
+          if ($env:STORE_PUBLISHER_DISPLAY_NAME) { $xml.Package.Properties.PublisherDisplayName = $env:STORE_PUBLISHER_DISPLAY_NAME }
+          $xml.Save((Resolve-Path $manifest))
+          if (-not $env:STORE_IDENTITY_NAME) { Write-Host '::notice::Store identity not configured yet: building with development identity (not for submission)' }
+          dotnet build src/AudioLanes.App -c Release -p:Platform=x64 -p:RuntimeIdentifier=win-x64 -p:StoreBuild=true -p:Version=${{ steps.version.outputs.value }}
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force store | Out-Null
+          Get-ChildItem src/AudioLanes.App/AppPackages -Recurse -Include *.msixupload, *.msix | Copy-Item -Destination store/
+          Get-ChildItem store
+
       # Convenience download for non-release builds. Never blocks the pipeline (storage quota).
       - uses: actions/upload-artifact@v4
         if: github.ref_type != 'tag'
@@ -163,7 +184,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "${GITHUB_REF_NAME}" artifacts/* --repo "${GITHUB_REPOSITORY}" --title "AudioLanes ${GITHUB_REF_NAME}" --notes-file release-notes.md
+        run: gh release create "${GITHUB_REF_NAME}" artifacts/* store/* --repo "${GITHUB_REPOSITORY}" --title "AudioLanes ${GITHUB_REF_NAME}" --notes-file release-notes.md
 
       - name: Publish binaries to the public update channel
         if: github.ref_type == 'tag'

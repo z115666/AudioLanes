@@ -17,3 +17,5 @@ tests/_shim/
 .env
 
 # Lock files must be generated on Windows (dotnet restore AudioLanes.sln) before committing
+store/
+src/AudioLanes.App/AppPackages/

@@ -25,6 +25,27 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
 
+  <!-- Microsoft Store build (MSIX): dotnet build -p:StoreBuild=true. The Store signs, hosts and updates it,
+       so the built-in self-updater is compiled out (STORE_BUILD). See docs/adr/0006-microsoft-store.md. -->
+  <PropertyGroup Condition="'$(StoreBuild)' == 'true'">
+    <WindowsPackageType>MSIX</WindowsPackageType>
+    <AppxManifest>Package\Package.appxmanifest</AppxManifest>
+    <GenerateAppxPackageOnBuild>true</GenerateAppxPackageOnBuild>
+    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <UapAppxPackageBuildMode>StoreUpload</UapAppxPackageBuildMode>
+    <AppxBundle>Never</AppxBundle>
+    <AppxPackageDir>$(MSBuildProjectDirectory)\AppPackages\</AppxPackageDir>
+    <DefineConstants>$(DefineConstants);STORE_BUILD</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(StoreBuild)' == 'true'">
+    <Content Include="Package\Images\**" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(StoreBuild)' != 'true'">
+    <None Remove="Package\**" />
+    <Content Remove="Package\**" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.7.250310001" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.1742" />

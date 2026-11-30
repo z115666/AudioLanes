@@ -41,7 +41,12 @@ internal static class UpdateComposition
         {
             ManifestUrl = ManifestUrl,
             CurrentVersion = CurrentVersion,
+#if STORE_BUILD
+            // Microsoft Store builds are updated by the Store: the self-updater stays disabled (fail closed).
+            PublicKeyPem = ManifestVerifier.NotConfiguredMarker,
+#else
             PublicKeyPem = ManifestVerifier.LoadEmbeddedPublicKey(),
+#endif
             WorkDirectory = UpdateHealth.DefaultWorkDirectory,
         };
 

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Microsoft Store package manifest. Used only with -p:StoreBuild=true.
+     Identity Name/Publisher/PublisherDisplayName are replaced in CI with the values reserved in
+     Partner Center (repository variables STORE_IDENTITY_NAME, STORE_PUBLISHER, STORE_PUBLISHER_DISPLAY_NAME). -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity Name="AudioLanes.Dev" Publisher="CN=AudioLanesDev" Version="0.0.0.0" />
+
+  <Properties>
+    <DisplayName>AudioLanes</DisplayName>
+    <PublisherDisplayName>Alberto</PublisherDisplayName>
+    <Logo>Package\Images\StoreLogo.png</Logo>
+    <Description>Choose the audio output of every app: browser on headphones, music app on speakers, at the same time.</Description>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="es-ES" />
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Applications>
+    <Application Id="App" Executable="$targetnametoken$.exe" EntryPoint="$targetentrypoint$">
+      <uap:VisualElements
+        DisplayName="AudioLanes"
+        Description="AudioLanes"
+        BackgroundColor="transparent"
+        Square150x150Logo="Package\Images\Square150x150Logo.png"
+        Square44x44Logo="Package\Images\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Package\Images\Wide310x150Logo.png" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- Desktop (Win32) app: needed for Core Audio COM APIs. No network capability is requested beyond the default. -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

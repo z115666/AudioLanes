@@ -53,3 +53,4 @@ App ──HTTPS──► latest.json + .sig ──► firma ECDSA ✔ ──► 
 - [ADR-0003](adr/0003-polling-instead-of-com-callbacks.md) Sondeo en lugar de callbacks COM
 - [ADR-0004](adr/0004-no-third-party-runtime-dependencies.md) Sin dependencias de terceros en tiempo de ejecución
 - [ADR-0005](adr/0005-signed-self-update.md) Actualización automática firmada con reversión
+- [ADR-0006](adr/0006-microsoft-store-and-mit.md) Distribución en la Microsoft Store y licencia MIT

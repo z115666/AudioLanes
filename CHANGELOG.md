@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones [SemVer](https://semver.org/lang/es/).
 
+## [0.2.0] - 2026-11-30
+### Cambiado
+- Licencia MIT (antes: todos los derechos reservados).
+### Añadido
+- Paquete para la Microsoft Store (MSIX) generado por el CI; en esa versión las actualizaciones las gestiona la Store.
+
 ## [0.1.5] - 2026-11-24
 ### Corregido
 - La actualización automática volvía a la versión anterior aunque la nueva arrancaba bien: la app leía mal su propio número de versión (el identificador de compilación era demasiado largo) y se identificaba como 0.0.0.
