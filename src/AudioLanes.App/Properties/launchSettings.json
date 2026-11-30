@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "AudioLanes (Unpackaged)": {
+      "commandName": "Project"
+    },
+    "AudioLanes (Store package)": {
+      "commandName": "MsixPackage"
+    }
+  }
+}
