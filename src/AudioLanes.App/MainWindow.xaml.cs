@@ -10,7 +10,10 @@ namespace AudioLanes.App;
 public sealed partial class MainWindow : Window
 {
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(1500);
+    private static readonly TimeSpan MeterInterval = TimeSpan.FromMilliseconds(120);
     private DispatcherQueueTimer? _timer;
+    private DispatcherQueueTimer? _meterTimer;
+    private bool _exiting;
 
     public MainWindow()
     {
@@ -19,9 +22,26 @@ public sealed partial class MainWindow : Window
         SetTitleBar(AppTitleBar);
         Title = "AudioLanes";
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "AudioLanes.ico"));
-        ResizeForDpi(560, 680);
-        Closed += (_, _) => _timer?.Stop();
+        ResizeForDpi(600, 700);
+        Closed += (_, _) =>
+        {
+            _timer?.Stop();
+            _meterTimer?.Stop();
+        };
+
+        // Closing the window keeps AudioLanes in the notification area (rules keep being applied).
+        AppWindow.Closing += (_, e) =>
+        {
+            if (!_exiting && TrayAvailable && ViewModel is { CloseToTray: true })
+            {
+                e.Cancel = true;
+                AppWindow.Hide();
+            }
+        };
     }
+
+    /// <summary>Set by the app once the tray icon exists; without it, closing really exits.</summary>
+    public bool TrayAvailable { get; set; }
 
     public MainViewModel ViewModel { get; private set; } = null!;
 
@@ -38,17 +58,90 @@ public sealed partial class MainWindow : Window
         _timer.IsRepeating = true;
         _timer.Tick += async (_, _) => await ViewModel.RefreshAsync();
         _timer.Start();
+
+        // Level meters only run while the window is visible (no CPU cost from the tray).
+        _meterTimer = DispatcherQueue.CreateTimer();
+        _meterTimer.Interval = MeterInterval;
+        _meterTimer.IsRepeating = true;
+        _meterTimer.Tick += async (_, _) =>
+        {
+            if (AppWindow.IsVisible)
+            {
+                await ViewModel.UpdatePeaksAsync();
+            }
+        };
+        _meterTimer.Start();
+
         _ = ViewModel.RefreshAsync();
     }
 
-    public void BringToFront()
+    public void ShowFromTray()
     {
+        AppWindow.Show();
         if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter)
         {
             presenter.Restore();
         }
 
         Activate();
+    }
+
+    public void ExitApp()
+    {
+        _exiting = true;
+        Close();
+        Application.Current.Exit();
+    }
+
+    // ---- Profiles menu (built when opened, so it always reflects the saved profiles) ----
+
+    private void OnProfilesMenuOpening(object sender, object e)
+    {
+        var menu = (MenuFlyout)sender;
+        menu.Items.Clear();
+        var text = ViewModel.Text;
+
+        if (ViewModel.ProfileNames.Count == 0)
+        {
+            menu.Items.Add(new MenuFlyoutItem { Text = text["ProfilesNone"], IsEnabled = false });
+        }
+
+        for (var i = 0; i < ViewModel.ProfileNames.Count; i++)
+        {
+            var name = ViewModel.ProfileNames[i];
+            var item = new MenuFlyoutItem { Text = name };
+            if (i < MainViewModel.HotkeyProfileCount)
+            {
+                item.KeyboardAcceleratorTextOverride = text.Format("HotkeyHint", i + 1);
+            }
+
+            item.Click += async (_, _) => await ViewModel.ApplyProfileAsync(name);
+            menu.Items.Add(item);
+        }
+
+        menu.Items.Add(new MenuFlyoutSeparator());
+        var save = new MenuFlyoutItem { Text = text["ProfileSaveCurrent"], Icon = new FontIcon { Glyph = "\uE74E" } };
+        save.Click += async (_, _) => await ViewModel.SaveProfileAsync();
+        menu.Items.Add(save);
+
+        if (ViewModel.ProfileNames.Count > 0)
+        {
+            var delete = new MenuFlyoutSubItem { Text = text["ProfileDeleteMenu"], Icon = new FontIcon { Glyph = "\uE74D" } };
+            foreach (var name in ViewModel.ProfileNames)
+            {
+                var item = new MenuFlyoutItem { Text = name };
+                item.Click += async (_, _) => await ViewModel.DeleteProfileAsync(name);
+                delete.Items.Add(item);
+            }
+
+            menu.Items.Add(delete);
+        }
+    }
+
+    private async void OnStartWithWindowsClick(object sender, RoutedEventArgs e)
+    {
+        await ViewModel.SetStartWithWindowsAsync(((ToggleMenuFlyoutItem)sender).IsChecked);
+        Bindings.Update();
     }
 
     private void ResizeForDpi(int width, int height)

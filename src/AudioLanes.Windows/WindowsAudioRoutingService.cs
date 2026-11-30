@@ -1,4 +1,5 @@
 using AudioLanes.Core.Abstractions;
+using AudioLanes.Core.Models;
 using AudioLanes.Core.Validation;
 using AudioLanes.Windows.Interop;
 
@@ -21,19 +22,19 @@ public sealed class WindowsAudioRoutingService : IAudioRoutingService, IDisposab
         }
     }
 
-    public string? GetPreferredDevice(int processId)
+    public string? GetPreferredDevice(int processId, AudioFlow flow = AudioFlow.Output)
     {
         if (processId <= 0 || _config.Value is not { } config)
         {
             return null;
         }
 
-        var id = config.GetPreferred((uint)processId);
+        var id = config.GetPreferred((uint)processId, ToDataFlow(flow));
         // Never trust an OS string blindly: anything unexpected is treated as "default".
         return InputValidator.IsValidDeviceId(id) ? id : null;
     }
 
-    public void SetPreferredDevice(int processId, string? deviceId)
+    public void SetPreferredDevice(int processId, string? deviceId, AudioFlow flow = AudioFlow.Output)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(processId);
         if (deviceId is not null && !InputValidator.IsValidDeviceId(deviceId))
@@ -42,8 +43,10 @@ public sealed class WindowsAudioRoutingService : IAudioRoutingService, IDisposab
         }
 
         var config = _config.Value ?? throw new NotSupportedException("Per-app routing is not available on this system.");
-        config.SetPreferred((uint)processId, deviceId);
+        config.SetPreferred((uint)processId, deviceId, ToDataFlow(flow));
     }
+
+    private static EDataFlow ToDataFlow(AudioFlow flow) => flow == AudioFlow.Input ? EDataFlow.Capture : EDataFlow.Render;
 
     public void Dispose()
     {

@@ -16,6 +16,11 @@ Con varias aplicaciones sonando a la vez, Windows envía todo a la salida predet
 | RF-08 | Restablecer todo | Con confirmación; todas las apps a predeterminado y reglas borradas |
 | RF-09 | Dispositivo desconectado | La app pasa a mostrar "Predeterminado"; la regla se conserva y se reaplica al reconectar |
 | RF-10 | Actualización con un clic | Al arrancar se comprueba si hay versión nueva; "Actualizar y reiniciar" descarga, verifica, instala y reabre la app sin más pasos |
+| RF-12 | Micrófono por aplicación | Cada app que graba muestra un selector de micrófono; la elección se puede recordar |
+| RF-13 | Bandeja del sistema e inicio con Windows | Cerrar la ventana mantiene la app en la bandeja; opción de iniciar minimizada con la sesión |
+| RF-14 | Perfiles | Guardar la configuración con nombre y aplicarla con un clic o Ctrl+Alt+1…9 |
+| RF-15 | Medidores de nivel | Nivel en directo por app con la ventana visible |
+| RF-16 | Reconexión | Al reconectar un dispositivo, las apps con regla vuelven a él solas |
 | RF-11 | Reversión automática | Si la versión nueva no arranca correctamente, se restaura la anterior y se informa al usuario |
 
 ## Requisitos no funcionales

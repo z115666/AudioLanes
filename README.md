@@ -9,7 +9,10 @@
 ## Features
 - **One output per app**: headphones, speakers, HDMI… each app plays where you choose, simultaneously.
 - **Remember**: pin an app to a device and AudioLanes re-applies it every time the app plays again.
-- **Per-app volume and mute**.
+- **Per-app microphone** too: Discord on the headset mic, OBS on another one.
+- **Profiles** (Gaming, Work…) applied with one click or Ctrl+Alt+1…9.
+- **Lives in the notification area** and can **start with Windows**; rules are re-applied when an app restarts or a device is plugged back in.
+- **Live level meters** and **per-app volume and mute**.
 - **One-click updates**: signed, verified, installed and restarted automatically — and rolled back on its own if a new version fails to start.
 - **Minimal, responsive WinUI 3 UI**: Mica, light/dark/high-contrast, keyboard and Narrator friendly, Spanish/English.
 - **Safe by design**: no admin rights, no telemetry, network only for signed updates, validated settings with automatic backup.

@@ -16,7 +16,8 @@ namespace AudioLanes.Core.Persistence;
 /// </summary>
 public sealed class JsonRuleStore : IRuleStore
 {
-    public const int CurrentSchemaVersion = 1;
+    /// <summary>v1: output rules only. v2: adds <c>flow</c> (output/input); v1 files load as output rules.</summary>
+    public const int CurrentSchemaVersion = 2;
     public const int MaxRules = 500;
     public const long MaxFileBytes = 256 * 1024;
 
@@ -44,7 +45,7 @@ public sealed class JsonRuleStore : IRuleStore
     public void Save(IReadOnlyList<RoutingRule> rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        var valid = Sanitize(rules.Select(r => new RuleDto { App = r.AppKey, DeviceId = r.DeviceId, DeviceName = r.DeviceName }));
+        var valid = Sanitize(rules.Select(ToDto));
         if (valid.Count > MaxRules)
         {
             throw new InvalidOperationException($"Too many rules (max {MaxRules}).");
@@ -53,33 +54,7 @@ public sealed class JsonRuleStore : IRuleStore
         var document = new RulesDocument { SchemaVersion = CurrentSchemaVersion, Rules = valid.Select(ToDto).ToList() };
         var json = JsonSerializer.SerializeToUtf8Bytes(document, RulesJsonContext.Default.RulesDocument);
 
-        var directory = Path.GetDirectoryName(_path)!;
-        Directory.CreateDirectory(directory);
-        var temp = Path.Combine(directory, $".{Path.GetFileName(_path)}.{Guid.NewGuid():N}.tmp");
-        try
-        {
-            using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-            {
-                stream.Write(json);
-                stream.Flush(flushToDisk: true);
-            }
-
-            if (File.Exists(_path))
-            {
-                File.Replace(temp, _path, BackupPath, ignoreMetadataErrors: true);
-            }
-            else
-            {
-                File.Move(temp, _path);
-            }
-        }
-        finally
-        {
-            if (File.Exists(temp))
-            {
-                File.Delete(temp);
-            }
-        }
+        AtomicFile.Write(_path, json);
     }
 
     private static IReadOnlyList<RoutingRule>? TryRead(string path)
@@ -116,19 +91,43 @@ public sealed class JsonRuleStore : IRuleStore
             if (item is null
                 || !InputValidator.IsValidAppKey(item.App)
                 || !InputValidator.IsValidDeviceId(item.DeviceId)
-                || !InputValidator.IsValidName(item.DeviceName))
+                || !InputValidator.IsValidName(item.DeviceName)
+                || !TryParseFlow(item.Flow, out var flow))
             {
                 continue;
             }
 
             var key = item.App!.ToLowerInvariant();
-            result[key] = new RoutingRule(key, item.DeviceId!, item.DeviceName!);
+            result[$"{flow}:{key}"] = new RoutingRule(key, item.DeviceId!, item.DeviceName!, flow);
         }
 
         return result.Values.ToArray();
     }
 
-    private static RuleDto ToDto(RoutingRule r) => new() { App = r.AppKey, DeviceId = r.DeviceId, DeviceName = r.DeviceName };
+    private static RuleDto ToDto(RoutingRule r) => new()
+    {
+        App = r.AppKey,
+        DeviceId = r.DeviceId,
+        DeviceName = r.DeviceName,
+        Flow = r.Flow == AudioFlow.Input ? "input" : "output",
+    };
+
+    /// <summary>Missing flow (schema v1) means output; anything else must be an exact known value.</summary>
+    private static bool TryParseFlow(string? value, out AudioFlow flow)
+    {
+        switch (value)
+        {
+            case null or "output":
+                flow = AudioFlow.Output;
+                return true;
+            case "input":
+                flow = AudioFlow.Input;
+                return true;
+            default:
+                flow = default;
+                return false;
+        }
+    }
 
     internal sealed class RulesDocument
     {
@@ -144,6 +143,8 @@ public sealed class JsonRuleStore : IRuleStore
         public string? DeviceId { get; set; }
 
         public string? DeviceName { get; set; }
+
+        public string? Flow { get; set; }
     }
 }
 

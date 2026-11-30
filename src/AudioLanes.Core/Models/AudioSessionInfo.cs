@@ -7,10 +7,11 @@ namespace AudioLanes.Core.Models;
 /// <param name="ProcessId">Owning process id.</param>
 /// <param name="AppKey">Normalised executable name (lower case, e.g. <c>chrome.exe</c>).</param>
 /// <param name="DisplayName">Human friendly name.</param>
-/// <param name="EndpointId">Endpoint the session is currently rendering to.</param>
+/// <param name="EndpointId">Endpoint the session is currently using.</param>
 /// <param name="Volume">Session volume, 0..1.</param>
 /// <param name="IsMuted">Session mute state.</param>
-/// <param name="IsActive">True while the session is playing audio.</param>
+/// <param name="IsActive">True while the session is playing/recording.</param>
+/// <param name="Flow">Playback or recording session.</param>
 public sealed record AudioSessionInfo(
     int ProcessId,
     string AppKey,
@@ -18,4 +19,5 @@ public sealed record AudioSessionInfo(
     string EndpointId,
     float Volume,
     bool IsMuted,
-    bool IsActive);
+    bool IsActive,
+    AudioFlow Flow = AudioFlow.Output);

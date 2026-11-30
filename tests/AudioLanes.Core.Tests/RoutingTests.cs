@@ -38,7 +38,7 @@ public class AppGrouperTests
             .Add(20, "nightcorestudio.exe", "Nightcore Studio", muted: true, active: false)
             .Sessions;
 
-        var apps = AppGrouper.Group(sessions, pid => pid == 11 ? Ids.Headphones : null);
+        var apps = AppGrouper.Group(sessions, (pid, _) => pid == 11 ? Ids.Headphones : null);
 
         Assert.Equal(2, apps.Count);
         var chrome = apps[0];
@@ -55,7 +55,7 @@ public class AppGrouperTests
     public void Active_apps_are_listed_first() =>
         Assert.Equal(
             "zzz.exe",
-            AppGrouper.Group(new FakeSessions().Add(1, "aaa.exe", "Aaa", active: false).Add(2, "zzz.exe", "Zzz").Sessions, _ => null)[0].AppKey);
+            AppGrouper.Group(new FakeSessions().Add(1, "aaa.exe", "Aaa", active: false).Add(2, "zzz.exe", "Zzz").Sessions, (_, _) => null)[0].AppKey);
 }
 
 public class RoutingEngineTests

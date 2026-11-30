@@ -22,7 +22,7 @@ public sealed class WindowsAudioSessionService : IAudioSessionService
     public IReadOnlyList<AudioSessionInfo> GetSessions()
     {
         var sessions = new List<AudioSessionInfo>();
-        ForEachSession((endpointId, session, pid) =>
+        ForEachSession((endpointId, flow, session, pid) =>
         {
             var identity = Identify(pid);
             if (identity is null)
@@ -46,7 +46,8 @@ public sealed class WindowsAudioSessionService : IAudioSessionService
                 endpointId,
                 InputValidator.ClampVolume(volume),
                 muted,
-                state == CoreAudioConstants.AudioSessionStateActive));
+                state == CoreAudioConstants.AudioSessionStateActive,
+                flow == EDataFlow.Capture ? AudioFlow.Input : AudioFlow.Output));
         });
 
         // Forget identities of processes that no longer have sessions (handles pid reuse).
@@ -64,9 +65,9 @@ public sealed class WindowsAudioSessionService : IAudioSessionService
         ArgumentNullException.ThrowIfNull(processIds);
         var level = InputValidator.ClampVolume(volume);
         var context = EventContext;
-        ForEachSession((_, session, pid) =>
+        ForEachSession((_, flow, session, pid) =>
         {
-            if (processIds.Contains(pid) && session is ISimpleAudioVolume simple)
+            if (flow == EDataFlow.Render && processIds.Contains(pid) && session is ISimpleAudioVolume simple)
             {
                 Marshal.ThrowExceptionForHR(simple.SetMasterVolume(level, ref context));
             }
@@ -77,21 +78,42 @@ public sealed class WindowsAudioSessionService : IAudioSessionService
     {
         ArgumentNullException.ThrowIfNull(processIds);
         var context = EventContext;
-        ForEachSession((_, session, pid) =>
+        ForEachSession((_, flow, session, pid) =>
         {
-            if (processIds.Contains(pid) && session is ISimpleAudioVolume simple)
+            if (flow == EDataFlow.Render && processIds.Contains(pid) && session is ISimpleAudioVolume simple)
             {
                 Marshal.ThrowExceptionForHR(simple.SetMute(muted, ref context));
             }
         });
     }
 
-    private static void ForEachSession(Action<string, IAudioSessionControl2, int> visit)
+    public IReadOnlyDictionary<int, float> GetPeaks()
+    {
+        var peaks = new Dictionary<int, float>();
+        ForEachSession((_, flow, session, pid) =>
+        {
+            if (flow == EDataFlow.Render && session is IAudioMeterInformation meter && meter.GetPeakValue(out var peak) >= 0)
+            {
+                peaks[pid] = Math.Max(peaks.GetValueOrDefault(pid), InputValidator.ClampVolume(peak));
+            }
+        }, flows: [EDataFlow.Render]);
+        return peaks;
+    }
+
+    private static void ForEachSession(Action<string, EDataFlow, IAudioSessionControl2, int> visit, EDataFlow[]? flows = null)
+    {
+        foreach (var flow in flows ?? [EDataFlow.Render, EDataFlow.Capture])
+        {
+            ForEachSession(flow, (endpoint, session, pid) => visit(endpoint, flow, session, pid));
+        }
+    }
+
+    private static void ForEachSession(EDataFlow flow, Action<string, IAudioSessionControl2, int> visit)
     {
         var enumerator = ComHelpers.CreateEnumerator();
         try
         {
-            Marshal.ThrowExceptionForHR(enumerator.EnumAudioEndpoints(EDataFlow.Render, CoreAudioConstants.DeviceStateActive, out var collection));
+            Marshal.ThrowExceptionForHR(enumerator.EnumAudioEndpoints(flow, CoreAudioConstants.DeviceStateActive, out var collection));
             try
             {
                 Marshal.ThrowExceptionForHR(collection.GetCount(out var count));

@@ -4,7 +4,7 @@ using AudioLanes.Presentation.Mvvm;
 
 namespace AudioLanes.Presentation.ViewModels;
 
-/// <summary>One application row: output selector, volume and mute.</summary>
+/// <summary>One application row: output and microphone selectors, volume, mute and level meter.</summary>
 public sealed class AppSessionViewModel : ObservableObject
 {
     /// <summary>Incoming OS updates are ignored this long after a user edit, so the slider does not jump back.</summary>
@@ -14,23 +14,35 @@ public sealed class AppSessionViewModel : ObservableObject
     private readonly TimeProvider _time;
     private AudioApp _model;
     private DeviceOption? _selectedOutput;
+    private DeviceOption? _selectedInput;
     private double _volume;
+    private double _peak;
     private bool _isMuted;
     private bool _isActive;
+    private bool _hasInput;
+    private bool _hasOutput;
     private bool _rememberChoice;
     private bool _isBusy;
     private bool _syncing;
     private DateTimeOffset _lastVolumeEdit = DateTimeOffset.MinValue;
 
-    internal AppSessionViewModel(AudioApp model, ReadOnlyObservableCollection<DeviceOption> outputs, IAppActions actions, TimeProvider time)
+    internal AppSessionViewModel(
+        AudioApp model,
+        ReadOnlyObservableCollection<DeviceOption> outputs,
+        ReadOnlyObservableCollection<DeviceOption> inputs,
+        IAppActions actions,
+        TimeProvider time)
     {
         _model = model;
         Outputs = outputs;
+        Inputs = inputs;
         _actions = actions;
         _time = time;
         _volume = Math.Round(model.Volume * 100);
         _isMuted = model.IsMuted;
         _isActive = model.IsActive;
+        _hasInput = model.HasInput;
+        _hasOutput = model.HasOutput;
     }
 
     public string AppKey => _model.AppKey;
@@ -42,6 +54,8 @@ public sealed class AppSessionViewModel : ObservableObject
 
     public ReadOnlyObservableCollection<DeviceOption> Outputs { get; }
 
+    public ReadOnlyObservableCollection<DeviceOption> Inputs { get; }
+
     internal AudioApp Model => _model;
 
     public bool IsActive
@@ -50,10 +64,31 @@ public sealed class AppSessionViewModel : ObservableObject
         private set => SetProperty(ref _isActive, value);
     }
 
+    /// <summary>The app is using a microphone (shows the input selector).</summary>
+    public bool HasInput
+    {
+        get => _hasInput;
+        private set => SetProperty(ref _hasInput, value);
+    }
+
+    /// <summary>The app is playing audio (shows output selector, volume and meter).</summary>
+    public bool HasOutput
+    {
+        get => _hasOutput;
+        private set => SetProperty(ref _hasOutput, value);
+    }
+
     public bool IsBusy
     {
         get => _isBusy;
         private set => SetProperty(ref _isBusy, value);
+    }
+
+    /// <summary>Live level 0..100.</summary>
+    public double Peak
+    {
+        get => _peak;
+        private set => SetProperty(ref _peak, value);
     }
 
     public DeviceOption? SelectedOutput
@@ -67,7 +102,21 @@ public sealed class AppSessionViewModel : ObservableObject
                 return;
             }
 
-            _ = ApplyRouteAsync();
+            _ = ApplyRouteAsync(AudioFlow.Output);
+        }
+    }
+
+    public DeviceOption? SelectedInput
+    {
+        get => _selectedInput;
+        set
+        {
+            if (value is null || !SetProperty(ref _selectedInput, value) || _syncing)
+            {
+                return;
+            }
+
+            _ = ApplyRouteAsync(AudioFlow.Input);
         }
     }
 
@@ -102,7 +151,7 @@ public sealed class AppSessionViewModel : ObservableObject
         }
     }
 
-    /// <summary>When on, the choice is saved and re-applied every time the app plays audio again.</summary>
+    /// <summary>When on, the choices are saved and re-applied every time the app plays or records again.</summary>
     public bool RememberChoice
     {
         get => _rememberChoice;
@@ -113,12 +162,12 @@ public sealed class AppSessionViewModel : ObservableObject
                 return;
             }
 
-            _ = ApplyRouteAsync();
+            _ = RememberBothAsync();
         }
     }
 
     /// <summary>Applies an OS snapshot without echoing changes back to the OS.</summary>
-    internal void Sync(AudioApp model, DeviceOption output, bool hasRule)
+    internal void Sync(AudioApp model, DeviceOption output, DeviceOption input, bool hasRule)
     {
         var nameChanged = !string.Equals(_model.DisplayName, model.DisplayName, StringComparison.Ordinal);
         _model = model;
@@ -126,9 +175,12 @@ public sealed class AppSessionViewModel : ObservableObject
         try
         {
             IsActive = model.IsActive;
+            HasInput = model.HasInput;
+            HasOutput = model.HasOutput;
             if (!IsBusy)
             {
                 SelectedOutput = output;
+                SelectedInput = input;
                 RememberChoice = hasRule;
             }
 
@@ -150,11 +202,26 @@ public sealed class AppSessionViewModel : ObservableObject
         }
     }
 
-    private Task ApplyRouteAsync()
+    internal void SetPeak(float level) => Peak = Math.Round(Math.Clamp(level, 0f, 1f) * 100);
+
+    private Task ApplyRouteAsync(AudioFlow flow)
     {
-        var target = _selectedOutput;
+        var target = flow == AudioFlow.Input ? _selectedInput : _selectedOutput;
         var remember = _rememberChoice && target is { IsDefaultOption: false };
-        return RunAsync(() => _actions.RouteAsync(this, target?.Device, remember));
+        return RunAsync(() => _actions.RouteAsync(this, target?.Device, remember, flow));
+    }
+
+    private async Task RememberBothAsync()
+    {
+        if (_hasOutput)
+        {
+            await ApplyRouteAsync(AudioFlow.Output).ConfigureAwait(true);
+        }
+
+        if (_hasInput)
+        {
+            await ApplyRouteAsync(AudioFlow.Input).ConfigureAwait(true);
+        }
     }
 
     private async Task RunAsync(Func<Task> action)
@@ -174,7 +241,7 @@ public sealed class AppSessionViewModel : ObservableObject
 /// <summary>Operations a row delegates to its parent (keeps rows free of engine/threading concerns).</summary>
 internal interface IAppActions
 {
-    Task RouteAsync(AppSessionViewModel row, AudioDevice? device, bool remember);
+    Task RouteAsync(AppSessionViewModel row, AudioDevice? device, bool remember, AudioFlow flow);
 
     Task SetVolumeAsync(AppSessionViewModel row, float volume);
 

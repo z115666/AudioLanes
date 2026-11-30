@@ -40,6 +40,8 @@ public sealed partial class AppRowControl : UserControl
 
     public string VolumeLabel(string appName) => Format("VolumeLabel", appName);
 
+    public string InputLabel(string appName) => Format("InputLabel", appName);
+
     private static string Format(string key, string appName)
     {
         var pattern = Resources.GetString(key);
@@ -58,6 +60,35 @@ public sealed partial class AppRowControl : UserControl
 
         _isNarrow = narrow;
         VisualStateManager.GoToState(this, narrow ? "Narrow" : "Wide", useTransitions: false);
+    }
+
+    private void OnInputSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ViewModel is not { } vm)
+        {
+            return;
+        }
+
+        if (InputSelector.SelectedItem is DeviceOption option)
+        {
+            if (!ReferenceEquals(option, vm.SelectedInput))
+            {
+                vm.SelectedInput = option;
+            }
+
+            return;
+        }
+
+        if (vm.SelectedInput is { } current)
+        {
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                if (InputSelector.SelectedItem is null && vm.Inputs.Contains(current))
+                {
+                    InputSelector.SelectedItem = current;
+                }
+            });
+        }
     }
 
     private void OnOutputSelectionChanged(object sender, SelectionChangedEventArgs e)

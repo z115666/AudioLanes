@@ -13,7 +13,7 @@
     <!-- CS1591: missing XML doc on public members is not an error for internal app code. -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
 
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <Authors>Alberto</Authors>
     <Company>Alberto</Company>
     <Product>AudioLanes</Product>

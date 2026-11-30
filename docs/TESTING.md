@@ -1,7 +1,7 @@
 # Plan de pruebas
 
 ## Automáticas (CI, cada push/PR)
-- 103 pruebas unitarias xUnit: validación, persistencia (atómica, `.bak`, JSON malicioso), resolución de dispositivos, agrupado, motor de enrutado (reglas, reinicio con PID nuevo, dispositivo desconectado, sistema no compatible) y ViewModels (sin eco al SO, periodo de gracia del volumen, filtro, confirmación de restablecer, paridad de traducciones) y actualizaciones (firma válida/manipulada/de otra clave, *downgrade*, host no permitido y redirecciones, hash, tamaño, *zip slip*, *zip bomb*, instalación, reversión por fallo o bloqueo, argumentos del instalador, carpeta de instalación no válida).
+- 121 pruebas unitarias xUnit: validación, persistencia (atómica, `.bak`, JSON malicioso), resolución de dispositivos, agrupado, motor de enrutado (reglas, reinicio con PID nuevo, dispositivo desconectado, sistema no compatible) y ViewModels (sin eco al SO, periodo de gracia del volumen, filtro, confirmación de restablecer, paridad de traducciones) y actualizaciones (firma válida/manipulada/de otra clave, *downgrade*, host no permitido y redirecciones, hash, tamaño, *zip slip*, *zip bomb*, instalación, reversión por fallo o bloqueo, argumentos del instalador, carpeta de instalación no válida).
 - Compilación con analizadores .NET (`latest-recommended`) y avisos como errores en Core, Presentation y Windows.
 - `dotnet format --verify-no-changes`, auditoría de paquetes vulnerables y búsqueda de secretos (gitleaks).
 
@@ -27,3 +27,9 @@
 | M17 | Instalar con `AudioLanes-Setup.exe` | UAC, instalación en Archivos de programa, acceso en Inicio, app abierta sin elevación |
 | M18 | Actualizar desde Archivos de programa y cancelar el UAC | Aviso "hace falta aceptar el permiso"; la app sigue abierta y sin cambios |
 | M19 | Desinstalar desde Configuración › Aplicaciones | Desaparecen la carpeta, `.previous` y el acceso de Inicio |
+| M20 | Discord en llamada: elegir otro micrófono | Los demás oyen el micrófono elegido; con «Recordar», se mantiene al reiniciar Discord |
+| M21 | Cerrar la ventana | Sigue el icono en la bandeja; clic lo reabre; «Salir» cierra de verdad |
+| M22 | «Iniciar con Windows» y reiniciar sesión | AudioLanes arranca oculto en la bandeja |
+| M23 | Guardar dos perfiles y pulsar Ctrl+Alt+1 / Ctrl+Alt+2 | Se aplica cada perfil y lo indica la barra de estado |
+| M24 | Desconectar y reconectar los auriculares con una regla | Al reconectar, la app vuelve a los auriculares sola |
+| M25 | Medidores con música sonando | La barra de la app se mueve; al ocultar la ventana no consume CPU |

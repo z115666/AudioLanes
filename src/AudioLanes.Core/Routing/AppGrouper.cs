@@ -6,13 +6,13 @@ namespace AudioLanes.Core.Routing;
 public static class AppGrouper
 {
     /// <summary>
-    /// Groups sessions by <see cref="AudioSessionInfo.AppKey"/>. Volume is the maximum of the group,
-    /// the app is muted only when every session is muted, and the preferred device is resolved
-    /// through <paramref name="preferredDeviceOf"/> (first non-null value across its processes).
+    /// Groups playback and recording sessions by <see cref="AudioSessionInfo.AppKey"/>. Volume/mute come
+    /// from playback sessions (max volume; muted only when every one is muted). Preferred devices are
+    /// resolved through <paramref name="preferredDeviceOf"/> (first non-null value across the app's processes).
     /// </summary>
     public static IReadOnlyList<AudioApp> Group(
         IEnumerable<AudioSessionInfo> sessions,
-        Func<int, string?> preferredDeviceOf)
+        Func<int, AudioFlow, string?> preferredDeviceOf)
     {
         ArgumentNullException.ThrowIfNull(sessions);
         ArgumentNullException.ThrowIfNull(preferredDeviceOf);
@@ -21,17 +21,23 @@ public static class AppGrouper
             .GroupBy(s => s.AppKey, StringComparer.OrdinalIgnoreCase)
             .Select(g =>
             {
+                var output = g.Where(s => s.Flow == AudioFlow.Output).ToArray();
+                var input = g.Where(s => s.Flow == AudioFlow.Input).ToArray();
                 var pids = g.Select(s => s.ProcessId).Distinct().Order().ToArray();
-                var preferred = pids.Select(preferredDeviceOf).FirstOrDefault(id => id is not null);
+                var outPids = output.Select(s => s.ProcessId).Distinct().Order().ToArray();
+                var inPids = input.Select(s => s.ProcessId).Distinct().Order().ToArray();
                 var display = g.Select(s => s.DisplayName).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n)) ?? g.Key;
                 return new AudioApp(
                     AppKey: g.Key,
                     DisplayName: display,
                     ProcessIds: pids,
-                    Volume: g.Max(s => s.Volume),
-                    IsMuted: g.All(s => s.IsMuted),
+                    Volume: output.Length == 0 ? 1f : output.Max(s => s.Volume),
+                    IsMuted: output.Length > 0 && output.All(s => s.IsMuted),
                     IsActive: g.Any(s => s.IsActive),
-                    PreferredDeviceId: preferred);
+                    PreferredDeviceId: outPids.Select(p => preferredDeviceOf(p, AudioFlow.Output)).FirstOrDefault(id => id is not null),
+                    HasOutput: output.Length > 0,
+                    HasInput: input.Length > 0,
+                    PreferredInputDeviceId: inPids.Select(p => preferredDeviceOf(p, AudioFlow.Input)).FirstOrDefault(id => id is not null));
             })
             .OrderByDescending(a => a.IsActive)
             .ThenBy(a => a.DisplayName, StringComparer.CurrentCultureIgnoreCase)

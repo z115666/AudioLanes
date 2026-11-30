@@ -11,6 +11,32 @@ public sealed class Strings
     private static readonly Dictionary<string, string> Es = new(StringComparer.Ordinal)
     {
         ["DefaultDevice"] = "Predeterminado del sistema",
+        ["TrayOpen"] = "Abrir AudioLanes",
+        ["TrayExit"] = "Salir",
+        ["TrayProfiles"] = "Perfiles",
+        ["TrayTooltip"] = "AudioLanes",
+        ["ProfilesNone"] = "Aún no hay perfiles",
+        ["ProfileSaveCurrent"] = "Guardar configuración actual como perfil…",
+        ["ProfileDeleteMenu"] = "Eliminar perfil",
+        ["HotkeyHint"] = "Ctrl+Alt+{0}",
+        ["HotkeysUnavailable"] = "Algunos atajos Ctrl+Alt+número ya los usa otra aplicación",
+        ["DefaultInput"] = "Micrófono predeterminado",
+        ["DefaultInputNamed"] = "Predeterminado ({0})",
+        ["RoutedInput"] = "{0} usa el micrófono {1}",
+        ["RoutedInputDefault"] = "{0} vuelve al micrófono predeterminado",
+        ["ProfileSaveTitle"] = "Guardar perfil",
+        ["ProfileSaveMessage"] = "Nombre del perfil (por ejemplo, Gaming o Trabajo). Guarda las salidas y micrófonos recordados ahora mismo.",
+        ["Save"] = "Guardar",
+        ["Delete"] = "Eliminar",
+        ["ProfileInvalidName"] = "Nombre de perfil no válido (máximo 40 caracteres)",
+        ["ProfileLimit"] = "Máximo {0} perfiles",
+        ["ProfileSaved"] = "Perfil «{0}» guardado ({1} reglas)",
+        ["ProfileApplied"] = "Perfil «{0}» aplicado",
+        ["ProfileDeleteTitle"] = "Eliminar perfil",
+        ["ProfileDeleteMessage"] = "¿Eliminar el perfil «{0}»? Las reglas activas no cambian.",
+        ["ProfileDeleted"] = "Perfil «{0}» eliminado",
+        ["StartupFailed"] = "Windows no permitió cambiar el inicio automático (revisa Configuración › Aplicaciones › Inicio)",
+        ["SettingsSaveFailed"] = "No se pudo guardar la configuración",
         ["DefaultDeviceNamed"] = "Predeterminado ({0})",
         ["Ready"] = "Listo",
         ["Routed"] = "{0} → {1}",
@@ -44,6 +70,32 @@ public sealed class Strings
     private static readonly Dictionary<string, string> En = new(StringComparer.Ordinal)
     {
         ["DefaultDevice"] = "System default",
+        ["TrayOpen"] = "Open AudioLanes",
+        ["TrayExit"] = "Exit",
+        ["TrayProfiles"] = "Profiles",
+        ["TrayTooltip"] = "AudioLanes",
+        ["ProfilesNone"] = "No profiles yet",
+        ["ProfileSaveCurrent"] = "Save current setup as profile…",
+        ["ProfileDeleteMenu"] = "Delete profile",
+        ["HotkeyHint"] = "Ctrl+Alt+{0}",
+        ["HotkeysUnavailable"] = "Some Ctrl+Alt+number shortcuts are already used by another app",
+        ["DefaultInput"] = "Default microphone",
+        ["DefaultInputNamed"] = "Default ({0})",
+        ["RoutedInput"] = "{0} uses microphone {1}",
+        ["RoutedInputDefault"] = "{0} is back on the default microphone",
+        ["ProfileSaveTitle"] = "Save profile",
+        ["ProfileSaveMessage"] = "Profile name (e.g. Gaming or Work). Saves the outputs and microphones remembered right now.",
+        ["Save"] = "Save",
+        ["Delete"] = "Delete",
+        ["ProfileInvalidName"] = "Invalid profile name (40 characters max)",
+        ["ProfileLimit"] = "Up to {0} profiles",
+        ["ProfileSaved"] = "Profile \"{0}\" saved ({1} rules)",
+        ["ProfileApplied"] = "Profile \"{0}\" applied",
+        ["ProfileDeleteTitle"] = "Delete profile",
+        ["ProfileDeleteMessage"] = "Delete profile \"{0}\"? Active rules are not changed.",
+        ["ProfileDeleted"] = "Profile \"{0}\" deleted",
+        ["StartupFailed"] = "Windows did not allow changing start-up (check Settings › Apps › Startup)",
+        ["SettingsSaveFailed"] = "Settings could not be saved",
         ["DefaultDeviceNamed"] = "Default ({0})",
         ["Ready"] = "Ready",
         ["Routed"] = "{0} → {1}",
@@ -84,6 +136,9 @@ public sealed class Strings
     }
 
     public static Strings Current => new(CultureInfo.CurrentUICulture);
+
+    /// <summary>Shows a message in the status bar from outside the view model (e.g. hotkey registration).</summary>
+    public string Get(string key) => this[key];
 
     public string this[string key] => _table.TryGetValue(key, out var value) ? value : key;
 

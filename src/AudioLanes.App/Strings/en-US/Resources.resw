@@ -25,4 +25,10 @@
   <data name="InstallUpdateButton.Content" xml:space="preserve"><value>Update and restart</value></data>
   <data name="CheckUpdatesItem.Text" xml:space="preserve"><value>Check for updates</value></data>
   <data name="UpdateProgress.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Update progress</value></data>
+  <data name="ProfilesButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Profiles</value></data>
+  <data name="ProfilesButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Profiles (Ctrl+Alt+1…9)</value></data>
+  <data name="StartWithWindowsItem.Text" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="CloseToTrayItem.Text" xml:space="preserve"><value>Keep running in the tray when closed</value></data>
+  <data name="LevelMetersItem.Text" xml:space="preserve"><value>Show level meters</value></data>
+  <data name="InputLabel" xml:space="preserve"><value>Microphone for {0}</value></data>
 </root>

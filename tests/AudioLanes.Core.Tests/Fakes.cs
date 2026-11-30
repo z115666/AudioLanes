@@ -9,6 +9,8 @@ internal static class Ids
     public const string Speakers = "{0.0.0.00000000}.{11111111-1111-1111-1111-111111111111}";
     public const string Headphones = "{0.0.0.00000000}.{22222222-2222-2222-2222-222222222222}";
     public const string Hdmi = "{0.0.0.00000000}.{33333333-3333-3333-3333-333333333333}";
+    public const string MicHeadset = "{0.0.1.00000000}.{44444444-4444-4444-4444-444444444444}";
+    public const string MicUsb = "{0.0.1.00000000}.{55555555-5555-5555-5555-555555555555}";
 }
 
 internal sealed class FakeDevices : IAudioDeviceService
@@ -19,7 +21,15 @@ internal sealed class FakeDevices : IAudioDeviceService
         new(Ids.Headphones, "Auriculares", false),
     ];
 
+    public List<AudioDevice> Inputs { get; } =
+    [
+        new(Ids.MicHeadset, "Micrófono Arctis", true, AudioFlow.Input),
+        new(Ids.MicUsb, "Micrófono USB", false, AudioFlow.Input),
+    ];
+
     public IReadOnlyList<AudioDevice> GetOutputDevices() => Devices.ToArray();
+
+    public IReadOnlyList<AudioDevice> GetInputDevices() => Inputs.ToArray();
 }
 
 internal sealed class FakeSessions : IAudioSessionService
@@ -30,7 +40,11 @@ internal sealed class FakeSessions : IAudioSessionService
 
     public List<(int[] Pids, bool Muted)> MuteCalls { get; } = [];
 
+    public Dictionary<int, float> Peaks { get; } = [];
+
     public IReadOnlyList<AudioSessionInfo> GetSessions() => Sessions.ToArray();
+
+    public IReadOnlyDictionary<int, float> GetPeaks() => Peaks;
 
     public void SetVolume(IReadOnlyCollection<int> processIds, float volume) => VolumeCalls.Add((processIds.ToArray(), volume));
 
@@ -41,22 +55,48 @@ internal sealed class FakeSessions : IAudioSessionService
         Sessions.Add(new AudioSessionInfo(pid, exe, name, endpoint, volume, muted, active));
         return this;
     }
+
+    public FakeSessions AddInput(int pid, string exe, string name, string endpoint = Ids.MicHeadset)
+    {
+        Sessions.Add(new AudioSessionInfo(pid, exe, name, endpoint, 1f, false, true, AudioFlow.Input));
+        return this;
+    }
 }
 
 internal sealed class FakeRouting : IAudioRoutingService
 {
     public bool IsSupported { get; set; } = true;
 
-    public Dictionary<int, string?> Preferred { get; } = [];
+    public Dictionary<(int Pid, AudioFlow Flow), string?> Preferences { get; } = [];
+
+    /// <summary>Output preferences by pid (shortcut used by most tests).</summary>
+    public PreferredView Preferred => new(Preferences);
 
     public List<(int Pid, string? DeviceId)> SetCalls { get; } = [];
 
-    public string? GetPreferredDevice(int processId) => Preferred.TryGetValue(processId, out var id) ? id : null;
+    public List<(int Pid, string? DeviceId, AudioFlow Flow)> AllSetCalls { get; } = [];
 
-    public void SetPreferredDevice(int processId, string? deviceId)
+    public string? GetPreferredDevice(int processId, AudioFlow flow = AudioFlow.Output) =>
+        Preferences.TryGetValue((processId, flow), out var id) ? id : null;
+
+    public void SetPreferredDevice(int processId, string? deviceId, AudioFlow flow = AudioFlow.Output)
     {
-        SetCalls.Add((processId, deviceId));
-        Preferred[processId] = deviceId;
+        if (flow == AudioFlow.Output)
+        {
+            SetCalls.Add((processId, deviceId));
+        }
+
+        AllSetCalls.Add((processId, deviceId, flow));
+        Preferences[(processId, flow)] = deviceId;
+    }
+
+    internal sealed class PreferredView(Dictionary<(int Pid, AudioFlow Flow), string?> map)
+    {
+        public string? this[int pid]
+        {
+            get => map[(pid, AudioFlow.Output)];
+            set => map[(pid, AudioFlow.Output)] = value;
+        }
     }
 }
 
@@ -75,7 +115,7 @@ internal sealed class MemoryRuleStore : IRuleStore
     }
 }
 
-internal sealed class FakePrompts(bool answer) : IUserPrompts
+internal sealed class FakePrompts(bool answer, string? text = null) : IUserPrompts
 {
     public int Calls { get; private set; }
 
@@ -83,6 +123,12 @@ internal sealed class FakePrompts(bool answer) : IUserPrompts
     {
         Calls++;
         return Task.FromResult(answer);
+    }
+
+    public Task<string?> PromptTextAsync(string title, string message, string initialText, string confirmText, string cancelText)
+    {
+        Calls++;
+        return Task.FromResult(text);
     }
 }
 

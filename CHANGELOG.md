@@ -2,6 +2,15 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones [SemVer](https://semver.org/lang/es/).
 
+## [0.3.0] - 2026-11-30
+### Añadido
+- Micrófono por aplicación: elige qué micrófono usa cada app (por ejemplo, Discord con el del headset y OBS con otro), con su propia regla recordada.
+- Icono en la bandeja del sistema: al cerrar la ventana AudioLanes sigue funcionando y aplicando tus reglas. Menú con perfiles y Salir.
+- Iniciar con Windows (minimizado en la bandeja), activable desde el menú ⋯.
+- Perfiles: guarda la configuración actual con un nombre (Gaming, Trabajo…) y aplícala con un clic o con Ctrl+Alt+1…9.
+- Medidores de nivel en directo por aplicación (solo con la ventana visible).
+- Al volver a conectar un dispositivo, las apps con regla vuelven a él automáticamente.
+
 ## [0.2.0] - 2026-11-30
 ### Cambiado
 - Licencia MIT (antes: todos los derechos reservados).

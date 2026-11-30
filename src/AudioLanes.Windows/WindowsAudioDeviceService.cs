@@ -9,14 +9,19 @@ namespace AudioLanes.Windows;
 /// <summary>Lists active render endpoints through IMMDeviceEnumerator.</summary>
 public sealed class WindowsAudioDeviceService : IAudioDeviceService
 {
-    public IReadOnlyList<AudioDevice> GetOutputDevices()
+    public IReadOnlyList<AudioDevice> GetOutputDevices() => GetDevices(EDataFlow.Render);
+
+    public IReadOnlyList<AudioDevice> GetInputDevices() => GetDevices(EDataFlow.Capture);
+
+    private static AudioDevice[] GetDevices(EDataFlow flow)
     {
         var enumerator = ComHelpers.CreateEnumerator();
         try
         {
-            var defaultId = GetDefaultId(enumerator);
-            return Enumerate(enumerator)
-                .Select(d => d with { IsDefault = string.Equals(d.Id, defaultId, StringComparison.OrdinalIgnoreCase) })
+            var defaultId = GetDefaultId(enumerator, flow);
+            var kind = flow == EDataFlow.Capture ? AudioFlow.Input : AudioFlow.Output;
+            return Enumerate(enumerator, flow)
+                .Select(d => d with { IsDefault = string.Equals(d.Id, defaultId, StringComparison.OrdinalIgnoreCase), Flow = kind })
                 .OrderBy(d => d.Name, StringComparer.CurrentCultureIgnoreCase)
                 .ToArray();
         }
@@ -26,10 +31,10 @@ public sealed class WindowsAudioDeviceService : IAudioDeviceService
         }
     }
 
-    internal static List<AudioDevice> Enumerate(IMMDeviceEnumerator enumerator)
+    internal static List<AudioDevice> Enumerate(IMMDeviceEnumerator enumerator, EDataFlow flow)
     {
         var result = new List<AudioDevice>();
-        Marshal.ThrowExceptionForHR(enumerator.EnumAudioEndpoints(EDataFlow.Render, CoreAudioConstants.DeviceStateActive, out var collection));
+        Marshal.ThrowExceptionForHR(enumerator.EnumAudioEndpoints(flow, CoreAudioConstants.DeviceStateActive, out var collection));
         try
         {
             Marshal.ThrowExceptionForHR(collection.GetCount(out var count));
@@ -63,9 +68,9 @@ public sealed class WindowsAudioDeviceService : IAudioDeviceService
         return result;
     }
 
-    private static string? GetDefaultId(IMMDeviceEnumerator enumerator)
+    private static string? GetDefaultId(IMMDeviceEnumerator enumerator, EDataFlow flow)
     {
-        if (enumerator.GetDefaultAudioEndpoint(EDataFlow.Render, ERole.Multimedia, out var device) < 0)
+        if (enumerator.GetDefaultAudioEndpoint(flow, flow == EDataFlow.Capture ? ERole.Communications : ERole.Multimedia, out var device) < 0)
         {
             return null; // no output device at all
         }

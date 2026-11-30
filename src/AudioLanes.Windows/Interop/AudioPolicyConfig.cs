@@ -22,6 +22,7 @@ internal sealed unsafe class AudioPolicyConfig : IDisposable
 
     private const string MmDevApiPrefix = @"\\?\SWD#MMDEVAPI#";
     private const string RenderInterfaceSuffix = "#{e6327cad-dcec-4949-ae8a-991e976a79d2}";
+    private const string CaptureInterfaceSuffix = "#{2eef81be-33fa-4800-9670-1cd474972c3f}";
 
     private const int CoENotInitialized = unchecked((int)0x800401F0);
     private const int RoInitMultithreaded = 1;
@@ -61,7 +62,7 @@ internal sealed unsafe class AudioPolicyConfig : IDisposable
         return null;
     }
 
-    public void SetPreferred(uint processId, string? deviceId)
+    public void SetPreferred(uint processId, string? deviceId, EDataFlow flow = EDataFlow.Render)
     {
         ObjectDisposedException.ThrowIf(_factory == IntPtr.Zero, this);
         var hstring = IntPtr.Zero;
@@ -69,7 +70,7 @@ internal sealed unsafe class AudioPolicyConfig : IDisposable
         {
             if (deviceId is not null)
             {
-                var full = MmDevApiPrefix + deviceId + RenderInterfaceSuffix;
+                var full = MmDevApiPrefix + deviceId + (flow == EDataFlow.Capture ? CaptureInterfaceSuffix : RenderInterfaceSuffix);
                 Marshal.ThrowExceptionForHR(NativeMethods.WindowsCreateString(full, (uint)full.Length, out hstring));
             }
 
@@ -77,8 +78,13 @@ internal sealed unsafe class AudioPolicyConfig : IDisposable
             var set = (delegate* unmanaged[Stdcall]<IntPtr, uint, int, int, IntPtr, int>)vtable[SlotSetPersistedDefaultAudioEndpoint];
 
             // Windows routes "console" and "multimedia" independently; set both like the Settings app does.
-            Marshal.ThrowExceptionForHR(set(_factory, processId, (int)EDataFlow.Render, (int)ERole.Multimedia, hstring));
-            Marshal.ThrowExceptionForHR(set(_factory, processId, (int)EDataFlow.Render, (int)ERole.Console, hstring));
+            Marshal.ThrowExceptionForHR(set(_factory, processId, (int)flow, (int)ERole.Multimedia, hstring));
+            Marshal.ThrowExceptionForHR(set(_factory, processId, (int)flow, (int)ERole.Console, hstring));
+            if (flow == EDataFlow.Capture)
+            {
+                // Voice apps (Discord, Teams) open the microphone with the communications role.
+                Marshal.ThrowExceptionForHR(set(_factory, processId, (int)flow, (int)ERole.Communications, hstring));
+            }
         }
         finally
         {
@@ -89,8 +95,8 @@ internal sealed unsafe class AudioPolicyConfig : IDisposable
         }
     }
 
-    public string? GetPreferred(uint processId) =>
-        TryGet(processId, EDataFlow.Render, ERole.Multimedia, out var id, out _) ? id : null;
+    public string? GetPreferred(uint processId, EDataFlow flow = EDataFlow.Render) =>
+        TryGet(processId, flow, ERole.Multimedia, out var id, out _) ? id : null;
 
     public void Dispose()
     {

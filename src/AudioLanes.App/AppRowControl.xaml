@@ -21,6 +21,7 @@
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
 
     <!-- Avatar + activity dot -->
@@ -41,6 +42,10 @@
                  TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind ViewModel.DisplayName, Mode=OneWay}" />
       <TextBlock Text="{x:Bind ViewModel.AppKey, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}"
                  Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+      <ProgressBar x:Name="LevelMeter" Margin="0,4,0,0" Minimum="0" Maximum="100" MaxWidth="160" HorizontalAlignment="Left"
+                   Value="{x:Bind ViewModel.Peak, Mode=OneWay}"
+                   Visibility="{x:Bind ViewModel.HasOutput, Mode=OneWay}"
+                   AutomationProperties.AccessibilityView="Raw" />
     </StackPanel>
 
     <!-- Output selector -->
@@ -57,8 +62,28 @@
       </ComboBox.ItemTemplate>
     </ComboBox>
 
+    <!-- Microphone selector (only for apps that are recording) -->
+    <ComboBox x:Name="InputSelector" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" Width="{StaticResource OutputSelectorWidth}"
+              ItemsSource="{x:Bind ViewModel.Inputs, Mode=OneWay}"
+              SelectedItem="{x:Bind ViewModel.SelectedInput, Mode=OneWay}"
+              SelectionChanged="OnInputSelectionChanged"
+              Visibility="{x:Bind ViewModel.HasInput, Mode=OneWay}"
+              IsEnabled="{x:Bind IsRoutingEnabled(ViewModel.IsBusy), Mode=OneWay}"
+              AutomationProperties.Name="{x:Bind InputLabel(ViewModel.DisplayName), Mode=OneWay}"
+              ToolTipService.ToolTip="{x:Bind InputLabel(ViewModel.DisplayName), Mode=OneWay}">
+      <ComboBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:DeviceOption">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <FontIcon Glyph="&#xE720;" FontSize="12" />
+            <TextBlock Text="{x:Bind Label, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </DataTemplate>
+      </ComboBox.ItemTemplate>
+    </ComboBox>
+
     <!-- Volume: mute toggle + slider -->
-    <Grid x:Name="VolumePanel" Grid.Column="3" ColumnSpacing="4" VerticalAlignment="Center">
+    <Grid x:Name="VolumePanel" Grid.Column="3" ColumnSpacing="4" VerticalAlignment="Center"
+          Visibility="{x:Bind ViewModel.HasOutput, Mode=OneWay}">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="*" />
@@ -95,8 +120,14 @@
             <Setter Target="OutputSelector.(Grid.ColumnSpan)" Value="5" />
             <Setter Target="OutputSelector.Width" Value="Auto" />
             <Setter Target="OutputSelector.HorizontalAlignment" Value="Stretch" />
-            <!-- Row 2: mute + slider across the card -->
-            <Setter Target="VolumePanel.(Grid.Row)" Value="2" />
+            <!-- Row 2: microphone selector across the card -->
+            <Setter Target="InputSelector.(Grid.Row)" Value="2" />
+            <Setter Target="InputSelector.(Grid.Column)" Value="0" />
+            <Setter Target="InputSelector.(Grid.ColumnSpan)" Value="5" />
+            <Setter Target="InputSelector.Width" Value="Auto" />
+            <Setter Target="InputSelector.HorizontalAlignment" Value="Stretch" />
+            <!-- Row 3: mute + slider across the card -->
+            <Setter Target="VolumePanel.(Grid.Row)" Value="3" />
             <Setter Target="VolumePanel.(Grid.Column)" Value="0" />
             <Setter Target="VolumePanel.(Grid.ColumnSpan)" Value="5" />
             <Setter Target="VolumeSlider.Width" Value="Auto" />

@@ -9,7 +9,10 @@
 ## Funciones
 - **Una salida por aplicación**: auriculares, altavoces, HDMI… cada app suena donde elijas, simultáneamente.
 - **Recordar**: fija una app a un dispositivo y AudioLanes lo reaplica cada vez que la app vuelve a sonar.
-- **Volumen y silencio por aplicación**.
+- **Micrófono por aplicación**: Discord con el micro del headset y OBS con otro.
+- **Perfiles** (Gaming, Trabajo…) que se aplican con un clic o con Ctrl+Alt+1…9.
+- **Vive en la bandeja del sistema** y puede **iniciarse con Windows**; las reglas se reaplican al reiniciar una app o reconectar un dispositivo.
+- **Medidores de nivel en directo** y **volumen y silencio por aplicación**.
 - **Actualización con un clic**: firmada, verificada, instalada y reiniciada automáticamente, y con vuelta atrás sola si una versión nueva no arranca.
 - **Interfaz WinUI 3 minimalista y responsive**: Mica, tema claro/oscuro/alto contraste, teclado y Narrador, español/inglés.
 - **Segura por diseño**: sin permisos de administrador, sin telemetría, red solo para actualizaciones firmadas, configuración validada con copia de seguridad automática.

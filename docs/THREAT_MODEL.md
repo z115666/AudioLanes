@@ -37,6 +37,9 @@ La única salida de red es HTTPS a `github.com` y sus CDN de descargas, para act
 | I | Robo de la clave de firma | Solo en secretos de GitHub; el script la envía por *stdin* sin tocar disco; guarda en CI que compara con la pública del repo | Mitigado |
 | E | El instalador elevado arranca la app con privilegios de administrador | El instalador relanza la app con el token normal del usuario (Explorer); Inno Setup usa `runasoriginaluser` | Mitigado |
 | E | *Malware* con los permisos del usuario modifica el instalador o el paquete en `%LOCALAPPDATA%` antes del UAC | Requiere que el equipo ya esté comprometido con la misma cuenta; el aviso de UAC muestra un ejecutable sin firma. Riesgo residual documentado; mitigación futura: firma Authenticode y verificación de firma en el instalador | Aceptado |
+| T | `profiles.json` / `settings.json` manipulados | Mismas garantías que `rules.json`: tamaño máximo, profundidad, validación por campo, escritura atómica y `.bak` | Mitigado · tests |
+| E | Persistencia de inicio abusada (clave `Run`) | Solo HKCU, solo si el usuario lo activa; el valor es la ruta del propio ejecutable entre comillas + `--minimized`, nunca texto del usuario; en la Store se usa `StartupTask` | Mitigado |
+| D | Atajos globales en conflicto con otras apps | `RegisterHotKey` falla sin efectos si otra app ya los usa y se avisa en la barra de estado | Mitigado |
 | E | Dependencia comprometida | Sin dependencias de terceros en runtime (ADR-0004), Dependabot, auditoría de vulnerables en CI, *lock files* | Mitigado |
 
 ## Riesgos residuales

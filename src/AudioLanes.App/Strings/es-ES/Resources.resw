@@ -25,4 +25,10 @@
   <data name="InstallUpdateButton.Content" xml:space="preserve"><value>Actualizar y reiniciar</value></data>
   <data name="CheckUpdatesItem.Text" xml:space="preserve"><value>Buscar actualizaciones</value></data>
   <data name="UpdateProgress.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Progreso de la actualización</value></data>
+  <data name="ProfilesButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Perfiles</value></data>
+  <data name="ProfilesButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Perfiles (Ctrl+Alt+1…9)</value></data>
+  <data name="StartWithWindowsItem.Text" xml:space="preserve"><value>Iniciar con Windows</value></data>
+  <data name="CloseToTrayItem.Text" xml:space="preserve"><value>Al cerrar, seguir en la bandeja</value></data>
+  <data name="LevelMetersItem.Text" xml:space="preserve"><value>Mostrar medidores de nivel</value></data>
+  <data name="InputLabel" xml:space="preserve"><value>Micrófono de {0}</value></data>
 </root>
